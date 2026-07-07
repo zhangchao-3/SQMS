@@ -1,0 +1,13 @@
+node_modules/
+/dist
+.cache/
+.venv/
+.venv_new/
+_pycache_/
+*.pyc
+.env
+*.log
+.vscode/
+.ida/
+Thumbs.db
+.DS_Store
