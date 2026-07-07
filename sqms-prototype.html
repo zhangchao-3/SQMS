@@ -1,0 +1,2817 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>软件质量管理系统原型图 SQMS</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --panel: rgba(255,255,255,.9);
+      --panel-strong: #ffffff;
+      --line: #d9e2f2;
+      --text: #16324f;
+      --muted: #6b7a90;
+      --blue: #1f4e79;
+      --blue-2: #3d6fa6;
+      --blue-soft: #eaf2ff;
+      --green: #1f9d65;
+      --orange: #f0a43a;
+      --red: #da4f49;
+      --purple: #7a5af8;
+      --shadow: 0 18px 50px rgba(20, 45, 90, 0.10);
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      background: radial-gradient(circle at top left, rgba(61,111,166,.18), transparent 28%), radial-gradient(circle at bottom right, rgba(31,157,101,.10), transparent 25%), var(--bg);
+      color: var(--text);
+    }
+    .page { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
+    .sidebar {
+      background: linear-gradient(180deg, #143152 0%, #1b436d 100%);
+      color: #fff;
+      padding: 22px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .brand { padding: 10px 8px 18px; border-bottom: 1px solid rgba(255,255,255,.12); margin-bottom: 14px; }
+    .brand h1 { margin: 0; font-size: 20px; line-height: 1.3; }
+    .brand p { margin: 6px 0 0; color: rgba(255,255,255,.7); font-size: 12px; line-height: 1.5; }
+    .user-panel {
+      display: none;
+      margin: 12px 6px 14px;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 16px;
+      background: rgba(255,255,255,.08);
+    }
+    .user-panel.show { display: block; }
+    .user-name { font-size: 15px; font-weight: 700; }
+    .user-role { margin-top: 4px; font-size: 12px; color: rgba(255,255,255,.72); }
+    .user-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .ghost-btn {
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .menu-group { margin-top: 14px; }
+    .menu-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.4px; color: rgba(255,255,255,.4); margin: 14px 8px 8px; }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      margin-bottom: 6px;
+      color: rgba(255,255,255,.85);
+      background: transparent;
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+    .menu-item:hover { background: rgba(255,255,255,.08); }
+    .menu-item.active { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.18); }
+    .menu-item.hidden { display: none; }
+    .menu-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.55); flex: 0 0 auto; }
+    .menu-item.active .menu-dot { background: #6fcf97; }
+    .content { padding: 26px; overflow-y: auto; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .hero {
+      background: linear-gradient(135deg, rgba(255,255,255,.94), rgba(234,242,255,.95));
+      border: 1px solid rgba(255,255,255,.85);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 28px 30px;
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .hero h2 { margin: 0; font-size: 30px; line-height: 1.3; }
+    .hero p { margin: 12px 0 0; color: var(--muted); line-height: 1.8; font-size: 14px; }
+    .hero-note { display: grid; gap: 12px; }
+    .note-card, .subpanel {
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .note-card h3, .subpanel h4 { margin: 0 0 10px; font-size: 15px; }
+    .note-card ul, .subpanel ul { margin: 0; padding-left: 17px; color: var(--muted); line-height: 1.8; font-size: 13px; }
+    .top-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+    .metric-card {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      min-height: 120px;
+    }
+    .metric-label { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+    .metric-value { font-size: 30px; font-weight: 700; letter-spacing: -.5px; margin-bottom: 7px; }
+    .metric-trend { font-size: 12.5px; font-weight: 600; }
+    .up { color: var(--green); }
+    .warn { color: var(--orange); }
+    .down { color: var(--red); }
+    .section {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .section-title h3 { margin: 0; font-size: 20px; }
+    .section-title p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+    .page-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .layout-2 { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; }
+    .chart-bars { display: grid; gap: 12px; }
+    .bar-row { display: grid; grid-template-columns: 120px 1fr 55px; align-items: center; gap: 9px; font-size: 13px; color: var(--muted); }
+    .bar-track { height: 10px; background: #edf2fa; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--blue), var(--blue-2)); }
+    .status-wall { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .status-card { border-radius: 18px; padding: 18px; color: #fff; min-height: 185px; }
+    .status-card.green { background: linear-gradient(180deg, #1f9d65, #137349); }
+    .status-card.orange { background: linear-gradient(180deg, #f0a43a, #d08412); }
+    .status-card.red { background: linear-gradient(180deg, #da4f49, #b53732); }
+    .status-card h4 { margin: 0 0 11px; font-size: 17px; }
+    .status-card ul { margin: 0; padding-left: 17px; line-height: 1.8; font-size: 13px; color: rgba(255,255,255,.92); }
+    .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+    .flow-step { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 15px; position: relative; }
+    .flow-step h5 { margin: 0 0 8px; font-size: 14px; }
+    .flow-step p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .flow-step::after { content: "→"; position: absolute; right: -11px; top: 42%; font-size: 22px; color: var(--blue-2); }
+    .flow-step:last-child::after { display: none; }
+    .proto-slides { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .slide { background: #fff; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: 0 12px 28px rgba(19,49,82,.06); }
+    .slide-top { background: linear-gradient(135deg, #183b63, #2d5f95); color: #fff; padding: 17px; }
+    .slide-top h4 { margin: 0; font-size: 17px; }
+    .slide-top p { margin: 7px 0 0; color: rgba(255,255,255,.8); font-size: 12.5px; line-height: 1.6; }
+    .slide-body { padding: 15px; display: grid; gap: 11px; }
+    .mini-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .mini-card { background: #f6f9ff; border: 1px solid #dde7f7; border-radius: 12px; padding: 11px; }
+    .mini-card .k { color: var(--muted); font-size: 12px; margin-bottom: 5px; }
+    .mini-card .v { font-size: 20px; font-weight: 700; }
+    .table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; overflow: hidden; border-radius: 16px; }
+    .table th, .table td { border-bottom: 1px solid #e8eef8; padding: 10px 12px; text-align: left; vertical-align: top; background: #fff; }
+    .table th { color: var(--muted); background: #f8fbff; font-weight: 600; white-space: nowrap; }
+    .table tr:last-child td { border-bottom: none; }
+    .chip { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .chip.green { background: rgba(31,157,101,.12); color: var(--green); }
+    .chip.orange { background: rgba(240,164,58,.15); color: #b87400; }
+    .chip.red { background: rgba(218,79,73,.12); color: var(--red); }
+    .chip.blue { background: rgba(31,78,121,.10); color: var(--blue); }
+    .chip.purple { background: rgba(122,90,248,.12); color: var(--purple); }
+    .chip.gray { background: #f0f0f0; color: #888; }
+    .table-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-xs { padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--blue); }
+    .btn-xs.edit { color: var(--blue); border-color: #cfe0f5; background: #f7fbff; }
+    .btn-xs.delete { color: var(--red); border-color: #f3d5d3; background: #fff7f6; }
+    .empty-state { text-align: center; color: #8a97ab; padding: 22px 12px; }
+    .footer-note { color: var(--muted); font-size: 13px; line-height: 1.8; margin-top: 13px; }
+    .form-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-item label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .form-item select, .form-item input {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary { background: linear-gradient(135deg, #1f4e79, #3d6fa6); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--line); color: var(--blue); }
+    .btn-green { background: linear-gradient(135deg, #1f9d65, #137349); color: #fff; }
+    .cards-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+    .template-card { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 16px; }
+    .template-card.selected { border-color: var(--blue-2); background: var(--blue-soft); }
+    .template-card h5 { margin: 0 0 7px; font-size: 14px; }
+    .template-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .audit-row { display: grid; grid-template-columns: 120px 1fr 90px 80px 80px; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #edf2fa; font-size: 13px; }
+    .audit-row:last-child { border-bottom: none; }
+    /* 审计专属样式 */
+    .audit-table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--line); }
+    .audit-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 1200px; }
+    .audit-table th { background: #f2f6fc; color: var(--muted); font-weight: 600; padding: 10px 12px; border-bottom: 2px solid var(--line); white-space: nowrap; text-align: left; }
+    .audit-table td { padding: 10px 12px; border-bottom: 1px solid #eef3fb; vertical-align: top; background: #fff; }
+    .audit-table tr:last-child td { border-bottom: none; }
+    .audit-table tr:hover td { background: #f8fbff; }
+    .audit-desc { max-width: 300px; font-size: 12.5px; color: var(--text); line-height: 1.6; word-break: break-all; }
+    .audit-thumb { width: 60px; height: 42px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); cursor: pointer; display: block; }
+    .audit-thumb-placeholder { width: 60px; height: 42px; background: #f0f4fb; border: 1px dashed #bcc9e0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #aab; cursor: pointer; }
+    .audit-img-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 9999; align-items: center; justify-content: center; }
+    .audit-img-modal.show { display: flex; }
+    .audit-img-modal img { max-width: 90vw; max-height: 86vh; border-radius: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.4); }
+    .audit-img-modal-close { position: fixed; top: 24px; right: 30px; font-size: 28px; color: #fff; cursor: pointer; font-weight: 700; line-height: 1; }
+    .upload-area { border: 2px dashed #bcc9e0; border-radius: 12px; padding: 20px; text-align: center; color: var(--muted); font-size: 13px; cursor: pointer; background: #f8fbff; transition: border-color .2s; }
+    .upload-area:hover { border-color: var(--blue-2); background: var(--blue-soft); }
+    .img-preview-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .img-preview-item { position: relative; }
+    .img-preview-item img { width: 100px; height: 70px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+    .img-preview-item .del-btn { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; background: var(--red); color: #fff; border-radius: 50%; font-size: 12px; line-height: 20px; text-align: center; cursor: pointer; border: none; font-weight: 700; }
+    .form-textarea { width: 100%; padding: 10px 13px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; color: var(--text); background: #fff; outline: none; resize: vertical; font-family: inherit; min-height: 90px; }
+    .audit-add-form { background: #f7faff; border: 1px solid var(--line); border-radius: 16px; padding: 22px; margin-top: 0; }
+    .audit-add-form h4 { margin: 0 0 18px; font-size: 15px; color: var(--blue); }
+    .form-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+    .form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
+    .audit-stage-tag { display: inline-block; padding: 3px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+    .stage-dev { background: #e0f0ff; color: #1a5fa8; }
+    .stage-test { background: #e6f8f0; color: #167a4d; }
+    .stage-release { background: #fff1e0; color: #a06000; }
+    .stage-req { background: #f3eeff; color: #5e35b1; }
+    .progress-bar { height: 8px; background: #edf2fa; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; }
+    .progress-fill.green { background: linear-gradient(90deg, var(--green), #2ecc8e); }
+    .progress-fill.orange { background: linear-gradient(90deg, var(--orange), #f5c259); }
+    .progress-fill.red { background: linear-gradient(90deg, var(--red), #e8736e); }
+    .page-title { font-size: 26px; font-weight: 700; margin: 0 0 4px; }
+    .page-subtitle { color: var(--muted); font-size: 14px; margin: 0 0 22px; }
+    .login-shell {
+      min-height: calc(100vh - 52px);
+      display: grid;
+      place-items: center;
+    }
+    .login-card {
+      width: min(980px, 100%);
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .login-visual {
+      padding: 34px;
+      background: linear-gradient(145deg, #153354 0%, #2f6298 100%);
+      color: #fff;
+    }
+    .login-visual h2 { margin: 0 0 12px; font-size: 32px; line-height: 1.3; }
+    .login-visual p { margin: 0 0 18px; color: rgba(255,255,255,.82); line-height: 1.8; font-size: 14px; }
+    .login-visual ul { margin: 0; padding-left: 18px; line-height: 1.9; color: rgba(255,255,255,.92); font-size: 13px; }
+    .login-form { padding: 34px; background: #fff; }
+    .login-form h3 { margin: 0 0 6px; font-size: 24px; }
+    .login-form p { margin: 0 0 20px; color: var(--muted); font-size: 13px; line-height: 1.8; }
+    .captcha-row { display: grid; grid-template-columns: 1fr 118px; gap: 12px; align-items: end; }
+    .captcha-box {
+      height: 42px;
+      border-radius: 10px;
+      border: 1px dashed #b7c8e8;
+      background: linear-gradient(135deg, #f7fbff, #eef4ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 8px;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--blue);
+      user-select: none;
+    }
+    .login-tip {
+      min-height: 20px;
+      margin: 10px 0 16px;
+      font-size: 12px;
+      color: var(--red);
+    }
+    .pill-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .demo-pill {
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: #f6f9ff;
+      border: 1px solid #dde7f7;
+      color: var(--blue);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .access-box {
+      max-width: 720px;
+      margin: 80px auto;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 34px;
+      text-align: center;
+    }
+    .access-box h2 { margin: 0 0 10px; font-size: 30px; }
+    .access-box p { margin: 0 auto 18px; color: var(--muted); max-width: 520px; line-height: 1.8; }
+    .banner {
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      border: 1px solid #d7e5fa;
+      background: #f7fbff;
+      border-radius: 14px;
+      color: var(--blue);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .module-card {
+      background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(240,246,255,.96));
+      border: 1px solid #dbe7f8;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(20,45,90,.06);
+      cursor: pointer;
+    }
+    .module-card h4 { margin: 0 0 8px; font-size: 16px; }
+    .module-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .product-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 12px 28px rgba(19,49,82,.06);
+    }
+    .product-card h4 { margin: 0 0 14px; font-size: 18px; }
+    .product-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .stat-box {
+      background: #f8fbff;
+      border: 1px solid #e0eaf8;
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .stat-box .k { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .stat-box .v { font-size: 20px; font-weight: 700; }
+    .release-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .toolbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 18px;
+      border: 1px solid #e2ebf8;
+      background: #fff;
+      box-shadow: 0 12px 28px rgba(19,49,82,.05);
+    }
+    @media (max-width: 1300px) {
+      .top-grid, .status-wall, .proto-slides, .flow, .form-row, .cards-3, .module-grid { grid-template-columns: repeat(2, 1fr); }
+      .layout-2, .hero, .login-card, .product-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 960px) {
+      .page { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; }
+      .top-grid, .status-wall, .proto-slides, .flow, .form-row, .mini-cards, .cards-2, .cards-3, .form-row-2, .captcha-row, .module-grid, .product-grid, .product-stats { grid-template-columns: 1fr; }
+      .audit-row { grid-template-columns: 1fr; gap: 6px; }
+      .content { padding: 18px; }
+      .login-shell { min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>SQMS 原型图</h1>
+      <p>软件质量管理系统 / 月报自动生成<br/>已补充发版记录、首页总览与登录权限原型</p>
+    </div>
+
+    <div id="userPanel" class="user-panel">
+      <div class="user-name" id="sidebarUserName">未登录</div>
+      <div class="user-role" id="sidebarUserRole">请先完成账号认证</div>
+      <div class="user-actions">
+        <button class="ghost-btn" onclick="quickSwitchRole('admin')">切管理员</button>
+        <button class="ghost-btn" onclick="quickSwitchRole('member')">切普通成员</button>
+        <button class="ghost-btn" onclick="logout()">退出登录</button>
+      </div>
+    </div>
+
+    <div class="menu-group">
+      <div class="menu-title">访问入口</div>
+      <div class="menu-item active" data-view="login" onclick="showView('login')"><span class="menu-dot"></span>登录认证</div>
+      <div class="menu-item hidden" data-view="home" onclick="showView('home')"><span class="menu-dot"></span>首页总览</div>
+      <div class="menu-item hidden" data-view="release" onclick="showView('release')"><span class="menu-dot"></span>发版记录</div>
+      <div class="menu-item hidden" data-view="workhour" onclick="showView('workhour')"><span class="menu-dot"></span>项目管理中心</div>
+      <div class="menu-item hidden" data-view="defect" onclick="showView('defect')"><span class="menu-dot"></span>研发缺陷中心</div>
+      <div class="menu-item hidden" data-view="market" onclick="showView('market')"><span class="menu-dot"></span>市场问题中心</div>
+      <div class="menu-item hidden" data-view="market-offline" onclick="showView('market-offline')"><span class="menu-dot"></span>市场线下反馈问题</div>
+      <div class="menu-item hidden" data-view="audit" onclick="showView('audit')"><span class="menu-dot"></span>审计与闭环</div>
+      <div class="menu-item hidden" data-view="report" onclick="showView('report')"><span class="menu-dot"></span>月报生成中心</div>
+      <div class="menu-item hidden" data-view="export" onclick="showView('export')"><span class="menu-dot"></span>PPT校验与导出</div>
+    </div>
+
+    <div class="menu-group">
+      <div class="menu-title">管理员专区</div>
+      <div class="menu-item hidden" data-view="template" data-role="admin" onclick="showView('template')"><span class="menu-dot"></span>模板管理</div>
+      <div class="menu-item hidden" data-view="layout" data-role="admin" onclick="showView('layout')"><span class="menu-dot"></span>页面编排规则</div>
+      <div class="menu-item hidden" data-view="account" data-role="admin" onclick="showView('account')"><span class="menu-dot"></span>账号权限管理</div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div id="view-login" class="view active">
+      <div class="login-shell">
+        <section class="login-card">
+          <div class="login-visual">
+            <div class="eyebrow" style="background:rgba(255,255,255,.12); color:#fff;">新增模块 · 登录与权限</div>
+            <h2>软件质量管理系统<br/>先登录，再看数据</h2>
+            <p>这版原型已经补上账号、密码、数字验证码登录，以及管理员/普通成员两类权限入口。你可以直接点演示账号，快速切换两种角色效果。</p>
+            <ul>
+              <li>账号 + 密码 + 数字验证码 三要素登录</li>
+              <li>登录失败提示、验证码刷新、退出登录</li>
+              <li>管理员和普通成员菜单自动切换</li>
+              <li>无权限访问会进入提示页，不再“假装能进”</li>
+            </ul>
+          </div>
+          <div class="login-form">
+            <h3>登录系统</h3>
+            <p>演示账号：管理员 admin / 123456；普通成员 member / 123456。验证码请输入右侧数字。</p>
+            <div class="form-item">
+              <label>账号</label>
+              <input id="loginAccount" type="text" placeholder="请输入账号" />
+            </div>
+            <div class="form-item" style="margin-top:14px;">
+              <label>密码</label>
+              <input id="loginPassword" type="password" placeholder="请输入密码" />
+            </div>
+            <div class="form-item" style="margin-top:14px;">
+              <label>数字验证码</label>
+              <div class="captcha-row">
+                <input id="loginCaptcha" type="text" placeholder="请输入验证码" />
+                <div id="captchaBox" class="captcha-box" onclick="refreshCaptcha()">4831</div>
+              </div>
+            </div>
+            <div class="pill-row">
+              <div class="demo-pill" onclick="fillDemo('admin')">填入管理员演示账号</div>
+              <div class="demo-pill" onclick="fillDemo('member')">填入普通成员演示账号</div>
+              <div class="demo-pill" onclick="refreshCaptcha()">刷新验证码</div>
+            </div>
+            <div id="loginTip" class="login-tip"></div>
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="handleLogin()">登录进入系统</button>
+              <button class="btn btn-outline" onclick="showView('noauth')">查看无权限页</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="view-noauth" class="view">
+      <div class="access-box">
+        <div class="eyebrow">访问拦截 · 无权限提示</div>
+        <h2>当前角色没有这个页面权限</h2>
+        <p>普通成员尝试进入“模板管理”“页面编排规则”“账号权限管理”时，会被拦到这里。这样原型就把权限边界讲清楚了，不会后面开发时打架。</p>
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:18px;">
+          <button class="btn btn-primary" onclick="showDefaultAfterLogin()">返回有权限页面</button>
+          <button class="btn btn-outline" onclick="quickSwitchRole('admin')">切换为管理员</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-home" class="view">
+      <section class="hero">
+        <div>
+          <div class="eyebrow">首页总览 · 只看关键入口和关键统计</div>
+          <h2>软件质量管理系统首页总览<br/>聚焦模块入口 + 产品统计</h2>
+          <p>首页不再堆太多说明，只保留大模块入口、4个产品的本月关键数据，以及跨产品重点统计，方便你做管理视角浏览。</p>
+        </div>
+        <div class="hero-note">
+          <div class="note-card">
+            <h3>当前登录态</h3>
+            <ul>
+              <li>登录账号：<span id="homeUserAccount">-</span></li>
+              <li>登录角色：<span id="homeUserRole">-</span></li>
+              <li>可见菜单：根据角色动态变化</li>
+              <li>系统级入口：仅管理员显示</li>
+            </ul>
+          </div>
+          <div class="note-card">
+            <h3>本页展示口径</h3>
+            <ul>
+              <li>4个产品：PointSky、PointNet、CGBAS、运营平台</li>
+              <li>统计在研项目、市场问题、发版次数、缺陷数量、临时任务</li>
+              <li>另外展示超期完成工作项和质量审计统计</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header">
+          <div class="section-title">
+            <h3>核心模块入口</h3>
+            <p>首页只保留几个大的模块，点进去再看明细。</p>
+          </div>
+          <div class="page-tag">页面原型 01</div>
+        </div>
+        <div class="module-grid">
+          <div class="module-card" onclick="showView('release')"><h4>发版记录</h4><p>看发版记录、版本类型、成功情况和过程监控。</p></div>
+          <div class="module-card" onclick="showView('workhour')"><h4>项目管理中心</h4><p>看 PingCode 工作项执行、项目状态、超期完成和临时插入任务。</p></div>
+          <div class="module-card" onclick="showView('defect')"><h4>研发缺陷中心</h4><p>看缺陷数量、严重性分布、模块分布和关闭时效。</p></div>
+          <div class="module-card" onclick="showView('market')"><h4>市场问题中心</h4><p>看新增市场内问题、遗留问题和重点问题进展。</p></div>
+          <div class="module-card" onclick="showView('market-offline')"><h4>市场线下反馈问题</h4><p>看线下手工录入问题、进展、聚集项目和 AI 月度质量分析。</p></div>
+          <div class="module-card" onclick="showView('audit')"><h4>审计与闭环</h4><p>看审计问题、闭环率和超期项。</p></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header">
+          <div class="section-title">
+            <h3>4个产品本月关键统计</h3>
+            <p>统一按产品看在研项目数量、市场内问题、发版次数、缺陷数量对比和临时任务数量。</p>
+          </div>
+          <div class="page-tag">页面原型 02</div>
+        </div>
+        <div class="product-grid">
+          <div class="product-card">
+            <h4>PointSky</h4>
+            <div class="product-stats">
+              <div class="stat-box"><div class="k">在研项目数量</div><div class="v">5</div></div>
+              <div class="stat-box"><div class="k">新增市场内问题</div><div class="v" style="color:var(--orange)">3</div></div>
+              <div class="stat-box"><div class="k">发版次数</div><div class="v">4</div></div>
+              <div class="stat-box"><div class="k">缺陷数量</div><div class="v">18</div><div class="metric-trend warn">较上月 +2</div></div>
+              <div class="stat-box"><div class="k">临时插入任务</div><div class="v" style="color:var(--purple)">6</div></div>
+            </div>
+          </div>
+          <div class="product-card">
+            <h4>PointNet</h4>
+            <div class="product-stats">
+              <div class="stat-box"><div class="k">在研项目数量</div><div class="v">4</div></div>
+              <div class="stat-box"><div class="k">新增市场内问题</div><div class="v" style="color:var(--orange)">2</div></div>
+              <div class="stat-box"><div class="k">发版次数</div><div class="v">3</div></div>
+              <div class="stat-box"><div class="k">缺陷数量</div><div class="v">14</div><div class="metric-trend up">较上月 -1</div></div>
+              <div class="stat-box"><div class="k">临时插入任务</div><div class="v" style="color:var(--purple)">4</div></div>
+            </div>
+          </div>
+          <div class="product-card">
+            <h4>CGBAS</h4>
+            <div class="product-stats">
+              <div class="stat-box"><div class="k">在研项目数量</div><div class="v">6</div></div>
+              <div class="stat-box"><div class="k">新增市场内问题</div><div class="v" style="color:var(--orange)">4</div></div>
+              <div class="stat-box"><div class="k">发版次数</div><div class="v">5</div></div>
+              <div class="stat-box"><div class="k">缺陷数量</div><div class="v">25</div><div class="metric-trend warn">较上月 +5</div></div>
+              <div class="stat-box"><div class="k">临时插入任务</div><div class="v" style="color:var(--purple)">8</div></div>
+            </div>
+          </div>
+          <div class="product-card">
+            <h4>运营平台</h4>
+            <div class="product-stats">
+              <div class="stat-box"><div class="k">在研项目数量</div><div class="v">3</div></div>
+              <div class="stat-box"><div class="k">新增市场内问题</div><div class="v" style="color:var(--orange)">5</div></div>
+              <div class="stat-box"><div class="k">发版次数</div><div class="v">6</div></div>
+              <div class="stat-box"><div class="k">缺陷数量</div><div class="v">22</div><div class="metric-trend warn">较上月 +4</div></div>
+              <div class="stat-box"><div class="k">临时插入任务</div><div class="v" style="color:var(--purple)">10</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="top-grid">
+        <div class="metric-card"><div class="metric-label">超期完成的工作项</div><div class="metric-value" style="color:var(--red)">17</div><div class="metric-trend down">CGBAS 与运营平台偏高</div></div>
+        <div class="metric-card"><div class="metric-label">本月审计问题</div><div class="metric-value">12</div><div class="metric-trend warn">较上月 +2</div></div>
+        <div class="metric-card"><div class="metric-label">已闭环审计项</div><div class="metric-value" style="color:var(--green)">9</div><div class="metric-trend up">闭环率 75%</div></div>
+        <div class="metric-card"><div class="metric-label">超期审计项</div><div class="metric-value" style="color:var(--orange)">2</div><div class="metric-trend warn">需持续跟踪</div></div>
+      </div>
+    </div>
+
+    <div id="view-release" class="view">
+      <p class="page-title">发版记录</p>
+      <p class="page-subtitle">发版记录明细支持手动添加与编辑；筛选条件收敛为按月份（默认 2026 年）、项目名称、版本类型（正式版 / hotfix版），并与统计卡、直方图、明细表联动</p>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>筛选条件</h3><p>先筛，再看记录。当前仅保留 3 个核心筛选条件，统计卡、直方图和明细表会随筛选同步刷新。</p></div><div class="page-tag">页面原型 04</div></div>
+        <div class="form-row">
+          <div class="form-item"><label>按月份筛选</label><select id="releaseMonthFilter" onchange="renderReleaseView()"><option value="2026">2026年（默认）</option><option value="2026-01">2026-01</option><option value="2026-02">2026-02</option><option value="2026-03">2026-03</option><option value="2026-04">2026-04</option><option value="2026-05">2026-05</option><option value="2026-06">2026-06</option><option value="2026-07">2026-07</option><option value="2026-08">2026-08</option><option value="2026-09">2026-09</option><option value="2026-10">2026-10</option><option value="2026-11">2026-11</option><option value="2026-12">2026-12</option></select></div>
+          <div class="form-item"><label>按项目名称筛选</label><select id="releaseProjectFilter" onchange="renderReleaseView()"><option value="all">全部项目</option><option value="PointSky">PointSky</option><option value="PointNet">PointNet</option><option value="CGBAS">CGBAS</option><option value="运营平台">运营平台</option></select></div>
+          <div class="form-item"><label>按版本类型筛选</label><select id="releaseTypeFilter" onchange="renderReleaseView()"><option value="all">全部类型</option><option value="正式版">正式版</option><option value="hotfix版">hotfix版</option></select></div>
+        </div>
+        <div class="release-toolbar">
+          <div class="toolbar-actions">
+            <button class="btn btn-primary" onclick="renderReleaseView()">查询</button>
+            <button class="btn btn-outline" onclick="resetReleaseFilters()">重置</button>
+          </div>
+          <div class="toolbar-actions">
+            <button class="btn btn-outline">📥 Excel批量导入</button>
+            <button class="btn btn-green">📤 Excel导出</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="top-grid">
+        <div class="metric-card"><div class="metric-label">筛选后发版总数</div><div class="metric-value" id="releaseTotal">0</div><div class="metric-trend up" id="releaseTotalTrend">统计中</div></div>
+        <div class="metric-card"><div class="metric-label">成功发版次数</div><div class="metric-value" id="releaseSuccess" style="color:var(--green)">0</div><div class="metric-trend up" id="releaseSuccessTrend">统计中</div></div>
+        <div class="metric-card"><div class="metric-label">失败发版次数</div><div class="metric-value" id="releaseFailed" style="color:var(--red)">0</div><div class="metric-trend down" id="releaseFailedTrend">统计中</div></div>
+        <div class="metric-card"><div class="metric-label">重点监控发版</div><div class="metric-value" id="releaseRisk" style="color:var(--orange)">0</div><div class="metric-trend warn" id="releaseRiskTrend">统计中</div></div>
+      </div>
+
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>发版统计直方图</h3><p id="releaseChartSubtitle">按项目汇总当前筛选条件下的发版次数，直观看出发版密度和重点产品。</p></div><div class="page-tag">分析区块 04A</div></div>
+        <div style="padding:12px 0 4px 0;text-align:center;">
+          <canvas id="releaseHistogram" width="680" height="280" style="max-width:100%;height:auto;background:#fff;border-radius:12px;padding:8px;"></canvas>
+        </div>
+        <div id="releaseChartConclusion" style="margin-top:16px; padding:14px 18px; background:#f7faff; border-radius:12px; border-left:4px solid var(--blue-2);">
+          <div style="font-weight:600;font-size:13.5px;color:var(--text);margin-bottom:8px;">📌 发版关注结论</div>
+          <ul id="releaseConclusionList" style="margin:0;padding-left:20px;font-size:13px;color:var(--text);line-height:1.9;"></ul>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>分析区块四：AI数据分析</h3><p>调用公司AI网关模型，基于当前筛选结果自动输出发版趋势判断、异常监控风险和改进建议。</p></div><div class="page-tag">AI 分析</div></div>
+        <div class="layout-2">
+          <div class="subpanel">
+            <h4>AI摘要</h4>
+            <p id="releaseAiSummary" style="margin:0;color:var(--text);line-height:1.8;">暂无分析结果</p>
+          </div>
+          <div class="subpanel">
+            <h4>AI建议</h4>
+            <ul id="releaseAiAdvice"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>发版记录明细</h3><p>明细板块支持手动添加与编辑，保存后立即参与筛选、统计卡和直方图联动计算。</p></div><div class="page-tag">分析区块 04B</div></div>
+        <div class="subpanel" style="margin-bottom:16px;">
+          <h4>手动添加 / 编辑发版记录</h4>
+          <input type="hidden" id="releaseEditId" />
+          <div class="form-row">
+            <div class="form-item"><label>业务类型</label><select id="releaseFormBusiness"><option value="产品发布">产品发布</option><option value="热修复发布">热修复发布</option></select></div>
+            <div class="form-item"><label>项目名称</label><select id="releaseFormProject"><option value="PointSky">PointSky</option><option value="PointNet">PointNet</option><option value="CGBAS">CGBAS</option><option value="运营平台">运营平台</option></select></div>
+            <div class="form-item"><label>版本类型</label><select id="releaseFormType"><option value="正式版">正式版</option><option value="hotfix版">hotfix版</option></select></div>
+          </div>
+          <div class="form-row">
+            <div class="form-item"><label>版本号</label><input id="releaseFormVersion" placeholder="如：PS-2.4.0" /></div>
+            <div class="form-item"><label>版本说明</label><input id="releaseFormDesc" placeholder="请输入版本说明" /></div>
+            <div class="form-item"><label>发版日期</label><input type="date" id="releaseFormDate" value="2026-06-06" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-item"><label>是否成功</label><select id="releaseFormSuccess"><option value="成功">成功</option><option value="失败">失败</option></select></div>
+            <div class="form-item"><label>过程监控</label><select id="releaseFormMonitor"><option value="正常">正常</option><option value="关注">关注</option><option value="异常">异常</option></select></div>
+            <div class="form-item"><label>当前模式</label><input id="releaseEditorMode" value="当前为新增模式，保存后自动参与筛选联动" readonly /></div>
+          </div>
+          <div class="release-toolbar">
+            <div class="toolbar-actions">
+              <button class="btn btn-primary" onclick="saveReleaseRecord()">保存记录</button>
+              <button class="btn btn-outline" onclick="resetReleaseEditor()">清空表单</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>序号</th><th>业务类型</th><th>项目名称</th><th>版本号</th><th>版本说明</th><th>版本类型</th><th>发版日期</th><th>是否成功</th><th>过程监控</th><th>操作</th></tr></thead>
+            <tbody id="releaseTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div id="view-workhour" class="view">
+      <p class="page-title">项目管理中心</p>
+      <p class="page-subtitle">基于 PingCode 项目管理各文件夹下的工作项，统一展示在研项目、工作项执行、超期完成、临时插入任务和责任人负载情况</p>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>筛选条件</h3><p>当前按项目、文件夹、工作项类型、状态筛选，后续可直接对接 PingCode 工作项查询条件。</p></div><div class="page-tag">页面原型 05</div></div>
+        <div class="form-row">
+          <div class="form-item"><label>项目</label><select><option>全部项目</option><option>PointSky</option><option>PointNet</option><option>CGBAS</option><option>运营平台</option></select></div>
+          <div class="form-item"><label>文件夹</label><select><option>全部文件夹</option><option>需求管理</option><option>开发任务</option><option>联调验证</option><option>发布准备</option></select></div>
+          <div class="form-item"><label>工作项类型</label><select><option>全部类型</option><option>需求</option><option>任务</option><option>缺陷整改</option><option>临时任务</option></select></div>
+          <div class="form-item"><label>状态</label><select><option>全部状态</option><option>未开始</option><option>进行中</option><option>已完成</option><option>已超期</option></select></div>
+        </div>
+        <div class="release-toolbar">
+          <div class="toolbar-actions">
+            <button class="btn btn-primary">查询</button>
+            <button class="btn btn-outline">重置</button>
+          </div>
+        </div>
+      </section>
+      <div class="top-grid">
+        <div class="metric-card"><div class="metric-label">在研项目总数</div><div class="metric-value">18</div><div class="metric-trend up">全部来自项目管理工作项汇总</div></div>
+        <div class="metric-card"><div class="metric-label">工作项完成率</div><div class="metric-value">86%</div><div class="metric-trend up">本月完成 108 项</div></div>
+        <div class="metric-card"><div class="metric-label">超期完成工作项</div><div class="metric-value" style="color:var(--red)">17</div><div class="metric-trend down">重点关注 CGBAS</div></div>
+        <div class="metric-card"><div class="metric-label">临时插入任务</div><div class="metric-value" style="color:var(--purple)">19</div><div class="metric-trend warn">运营平台偏高</div></div>
+      </div>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>项目状态与执行概览</h3><p>把项目状态视角并入项目管理中心，和工作项执行情况一起看。</p></div><div class="page-tag">页面原型 05A</div></div>
+        <div class="layout-2">
+          <div class="subpanel">
+            <h4>各项目状态得分</h4>
+            <div class="chart-bars">
+              <div class="bar-row"><span>PointSky</span><div class="bar-track"><div class="bar-fill" style="width:84%"></div></div><strong>84</strong></div>
+              <div class="bar-row"><span>PointNet</span><div class="bar-track"><div class="bar-fill" style="width:78%"></div></div><strong>78</strong></div>
+              <div class="bar-row"><span>CGBAS</span><div class="bar-track"><div class="bar-fill" style="width:66%"></div></div><strong>66</strong></div>
+              <div class="bar-row"><span>运营平台</span><div class="bar-track"><div class="bar-fill" style="width:71%"></div></div><strong>71</strong></div>
+            </div>
+          </div>
+          <div class="subpanel">
+            <h4>本月关注结论</h4>
+            <ul>
+              <li>CGBAS 在“开发任务”文件夹内超期工作项连续偏高</li>
+              <li>运营平台临时插入工作项占比高，影响交付稳定性</li>
+              <li>PointSky 项目状态稳定，可作为对标项目</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>分析区块三：AI数据分析</h3><p>调用公司AI网关模型，对当前工作项执行、超期完成和临时任务情况自动生成质量判断与管理建议。</p></div><div class="page-tag">AI 分析</div></div>
+        <div class="layout-2">
+          <div class="subpanel">
+            <h4>AI摘要</h4>
+            <p id="workhourAiSummary" style="margin:0;color:var(--text);line-height:1.8;">当前项目管理中心聚焦工作项完成率、超期完成和临时插入任务，后续接入公司AI网关模型后可自动输出项目执行风险与资源负载结论。</p>
+          </div>
+          <div class="subpanel">
+            <h4>AI建议</h4>
+            <ul id="workhourAiAdvice"><li>重点跟踪超期完成工作项偏高的项目。</li><li>关注临时插入任务占比过高对版本节奏的影响。</li><li>建议在月报中自动引用本区块结论作为项目管理分析初稿。</li></ul>
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>责任人与工时偏差</h3><p>保留任务工时分析能力，用于查看工作项执行压力、超期和临时任务来源。</p></div><div class="page-tag">页面原型 05B</div></div>
+        <table class="table">
+          <tr><th>项目</th><th>文件夹</th><th>负责人</th><th>工作项类型</th><th>计划工时</th><th>实际工时</th><th>超期工时</th><th>临时任务</th><th>完成率</th></tr>
+          <tr><td>CGBAS</td><td>开发任务</td><td>王工</td><td>任务</td><td>320h</td><td>378h</td><td><span class="chip red">58h</span></td><td>6项</td><td>81%</td></tr>
+          <tr><td>运营平台</td><td>联调验证</td><td>李工</td><td>临时任务</td><td>260h</td><td>296h</td><td><span class="chip orange">36h</span></td><td>8项</td><td>84%</td></tr>
+          <tr><td>PointSky</td><td>发布准备</td><td>张工</td><td>需求</td><td>280h</td><td>272h</td><td><span class="chip green">0h</span></td><td>2项</td><td>92%</td></tr>
+        </table>
+      </section>
+    </div>
+
+    <div id="view-defect" class="view">
+      <p class="page-title">研发缺陷中心</p>
+      <p class="page-subtitle">数据来源于 PingCode 项目管理文件模块的缺陷模块，页面展示与 PingCode 缺陷数据口径保持一致，支持按项目筛选</p>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>筛选条件</h3><p>支持按项目、严重性、状态、创建时间、关闭时间多维度筛选，所有分析区块联动刷新。</p></div><div class="page-tag">页面原型 06</div></div>
+        <div class="form-row">
+          <div class="form-item"><label>项目筛选</label><select id="defectProjectFilter" onchange="renderDefectView()"><option value="all">全部项目（默认全选）</option><option value="PointSky">PointSky</option><option value="PointNet">PointNet</option><option value="CGBAS">CGBAS</option><option value="运营平台">运营平台</option></select></div>
+          <div class="form-item"><label>严重性</label><select id="defectSeverityFilter" onchange="renderDefectView()"><option value="all">全部严重性</option><option value="S1">S1</option><option value="S2">S2</option><option value="S3">S3</option></select></div>
+          <div class="form-item"><label>状态</label><select id="defectStatusFilter" onchange="renderDefectView()"><option value="all">全部状态</option><option value="待验证">待验证</option><option value="处理中">处理中</option><option value="已关闭">已关闭</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-item"><label>创建时间（起）</label><input type="date" id="defectCreatedFrom" onchange="renderDefectView()"></div>
+          <div class="form-item"><label>创建时间（止）</label><input type="date" id="defectCreatedTo" onchange="renderDefectView()"></div>
+          <div class="form-item"><label>关闭时间（起）</label><input type="date" id="defectClosedFrom" onchange="renderDefectView()"></div>
+          <div class="form-item"><label>关闭时间（止）</label><input type="date" id="defectClosedTo" onchange="renderDefectView()"></div>
+        </div>
+        <div class="release-toolbar">
+          <div class="toolbar-actions">
+            <button class="btn btn-primary" onclick="renderDefectView()">查询</button>
+            <button class="btn btn-outline" onclick="resetDefectFilters()">重置</button>
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>分析区块一：缺陷概览</h3><p>先看新增、关闭、严重未关闭和平均关闭时长，快速判断本月缺陷处理状态。</p></div><div class="page-tag">分析区块 01</div></div>
+        <div class="top-grid">
+          <div class="metric-card"><div class="metric-label">本月新增缺陷</div><div class="metric-value" id="dNew" style="color:var(--orange)">38</div><div class="metric-trend warn" id="dNewTrend">较上月 +6</div></div>
+          <div class="metric-card"><div class="metric-label">本月关闭缺陷</div><div class="metric-value" id="dClosed" style="color:var(--green)">31</div><div class="metric-trend up" id="dClosedTrend">关闭率 82%</div></div>
+          <div class="metric-card"><div class="metric-label">严重未关闭</div><div class="metric-value" id="dSevere" style="color:var(--red)">5</div><div class="metric-trend down" id="dSevereTrend">需重点清理</div></div>
+          <div class="metric-card"><div class="metric-label">平均关闭时长</div><div class="metric-value" id="dAvgDays">5.8天</div><div class="metric-trend warn" id="dAvgDaysTrend">接口服务偏慢</div></div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>分析区块二：缺陷所属模块分布</h3><p id="defectModuleSubtitle">横轴 = 所属模块，纵轴 = 缺陷数量，柱状图直观对比各模块缺陷集中度。</p></div><div class="page-tag">分析区块 02</div></div>
+        <!-- 竖向直方图：横轴=所属模块，纵轴=数量 -->
+        <div id="defectHistogramWrap" style="padding:12px 0 4px 0;text-align:center;">
+          <canvas id="defectHistogram" width="680" height="280" style="max-width:100%;height:auto;background:#fff;border-radius:12px;padding:8px;"></canvas>
+        </div>
+        <!-- 模块关注结论（图表下方） -->
+        <div id="defectModuleConclusion" style="margin-top:16px; padding:14px 18px; background:#f7faff; border-radius:12px; border-left:4px solid var(--blue-2);">
+          <div style="font-weight:600;font-size:13.5px;color:var(--text);margin-bottom:8px;">📌 模块关注结论</div>
+          <ul id="defectModuleConclusionList" style="margin:0;padding-left:20px;font-size:13px;color:var(--text);line-height:1.9;"></ul>
+        </div>
+      </section>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>分析区块三：缺陷负责人分布</h3><p>增加缺陷负责人展示，便于跟踪当前责任归属和处理压力。</p></div><div class="page-tag">分析区块 03</div></div>
+        <div class="layout-2">
+          <div class="subpanel">
+            <h4>负责人缺陷在手量</h4>
+            <table class="table" id="defectOwnerTable">
+              <thead><tr><th>缺陷负责人</th><th>负责项目</th><th>在手缺陷</th><th>严重缺陷</th><th>平均关闭时长</th></tr></thead>
+              <tbody id="defectOwnerBody"></tbody>
+            </table>
+          </div>
+          <div class="subpanel">
+            <h4>负责人关注结论</h4>
+            <ul id="defectOwnerConclusion">
+              <li>李工当前在手缺陷最多，重点集中在接口服务</li>
+              <li>王工负责的 CGBAS 缺陷关闭节奏需持续跟踪</li>
+              <li>张工负责的 PointSky 缺陷处理较稳定</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>分析区块四：AI数据分析</h3><p>调用公司AI网关模型，基于当前筛选结果自动判断缺陷集中模块、负责人压力和闭环风险。</p></div><div class="page-tag">AI 分析</div></div>
+        <div class="layout-2">
+          <div class="subpanel">
+            <h4>AI摘要</h4>
+            <p id="defectAiSummary" style="margin:0;color:var(--text);line-height:1.8;">暂无分析结果</p>
+          </div>
+          <div class="subpanel">
+            <h4>AI建议</h4>
+            <ul id="defectAiAdvice"></ul>
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>分析区块五：缺陷明细</h3><p>明细字段对齐 PingCode 缺陷模块，补充缺陷所属模块和缺陷负责人展示。</p></div><div class="page-tag">分析区块 04</div></div>
+        <table class="table" id="defectDetailTable">
+          <thead><tr><th>缺陷单号</th><th>标题</th><th>所属项目</th><th>缺陷所属模块</th><th>缺陷负责人</th><th>严重性</th><th>状态</th><th>创建时间</th><th>关闭时间</th><th>数据来源</th></tr></thead>
+          <tbody id="defectDetailBody"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <div id="view-market" class="view">
+      <p class="page-title">市场问题中心</p>
+      <p class="page-subtitle">数据来源于 PingCode 产品管理模块的工单数据，支持按创建时间、PointX工单严重性、问题关闭时间、类型、所属项目名称筛选，并联动图表、直方图、明细和 AI 质量分析。</p>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>筛选条件</h3><p>支持按创建时间、PointX工单严重性、问题关闭时间、类型、所属项目名称筛选，所有分析区块同步联动刷新。</p></div><div class="page-tag">页面原型 07</div></div>
+        <div class="form-row">
+          <div class="form-item"><label>创建时间（起）</label><input type="date" id="marketCreatedFrom" onchange="renderMarketView()"></div>
+          <div class="form-item"><label>创建时间（止）</label><input type="date" id="marketCreatedTo" onchange="renderMarketView()"></div>
+          <div class="form-item"><label>PointX工单严重性</label><select id="marketSeverityFilter" onchange="renderMarketView()"><option value="all">全部严重性</option><option value="S1">S1</option><option value="S2">S2</option><option value="S3">S3</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-item"><label>问题关闭时间（起）</label><input type="date" id="marketClosedFrom" onchange="renderMarketView()"></div>
+          <div class="form-item"><label>问题关闭时间（止）</label><input type="date" id="marketClosedTo" onchange="renderMarketView()"></div>
+          <div class="form-item"><label>类型</label><select id="marketTypeFilter" onchange="renderMarketView()"><option value="all">全部类型</option><option value="缺陷反馈">缺陷反馈</option><option value="功能建议">功能建议</option><option value="实施支持">实施支持</option></select></div>
+          <div class="form-item"><label>所属项目名称</label><select id="marketProjectFilter" onchange="renderMarketView()"><option value="all">全部项目</option><option value="PointSky">PointSky</option><option value="PointNet">PointNet</option><option value="CGBAS">CGBAS</option><option value="运营平台">运营平台</option></select></div>
+        </div>
+        <div class="release-toolbar">
+          <div class="toolbar-actions">
+            <button class="btn btn-primary" onclick="renderMarketView()">查询</button>
+            <button class="btn btn-outline" onclick="resetMarketFilters()">重置</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>分析区块一：问题概览</h3><p>先看工单总量、本月新增、已关闭数量和高严重性未闭环问题，快速判断市场问题压力。</p></div><div class="page-tag">分析区块 01</div></div>
+        <div class="top-grid">
+          <div class="metric-card"><div class="metric-label">工单总数</div><div class="metric-value" id="marketTotal">0</div><div class="metric-trend" id="marketTotalTrend">--</div></div>
+          <div class="metric-card"><div class="metric-label">本月新增</div><div class="metric-value" id="marketNew" style="color:var(--orange)">0</div><div class="metric-trend warn" id="marketNewTrend">--</div></div>
+          <div class="metric-card"><div class="metric-label">已关闭工单</div><div class="metric-value" id="marketClosed" style="color:var(--green)">0</div><div class="metric-trend up" id="marketClosedTrend">--</div></div>
+          <div class="metric-card"><div class="metric-label">高严重性未闭环</div><div class="metric-value" id="marketHighOpen" style="color:var(--red)">0</div><div class="metric-trend down" id="marketHighOpenTrend">--</div></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>分析区块二：问题类型分布图</h3><p id="marketTypeSubtitle">按问题类型查看当前筛选结果下的工单分布，辅助判断质量问题集中场景。</p></div><div class="page-tag">分析区块 02</div></div>
+        <div class="layout-2">
+          <div class="subpanel">
+            <h4>问题类型图表</h4>
+            <div class="chart-bars" id="marketTypeChart"></div>
+          </div>
+          <div class="subpanel">
+            <h4>类型关注结论</h4>
+            <ul id="marketTypeConclusionList"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>分析区块三：所属项目问题直方图</h3><p id="marketHistogramSubtitle">横轴 = 所属项目名称，纵轴 = 工单数量，直方图联动反映问题聚集项目。</p></div><div class="page-tag">分析区块 03</div></div>
+        <div style="padding:12px 0 4px 0;text-align:center;"><canvas id="marketHistogram" width="680" height="280" style="max-width:100%;height:auto;background:#fff;border-radius:12px;padding:8px;"></canvas></div>
+        <div style="margin-top:16px; padding:14px 18px; background:#f7faff; border-radius:12px; border-left:4px solid var(--blue-2);">
+          <div style="font-weight:600;font-size:13.5px;color:var(--text);margin-bottom:8px;">项目关注结论</div>
+          <ul id="marketProjectConclusionList" style="margin:0;padding-left:20px;font-size:13px;color:var(--text);line-height:1.9;"></ul>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>分析区块四：市场问题明细</h3><p>字段对齐 PingCode 产品管理模块工单数据，便于直接作为市场问题台账和质量分析输入。</p></div><div class="page-tag">分析区块 04</div></div>
+        <table class="table" id="marketDetailTable">
+          <thead><tr><th>标题</th><th>描述</th><th>所属产品</th><th>类型</th><th>PointX工单严重性</th><th>所属项目名称</th><th>问题发现版本</th><th>问题类型</th><th>创建人</th><th>责任人</th><th>期望解决时间</th><th>问题关闭时间</th></tr></thead>
+          <tbody id="marketDetailBody"></tbody>
+        </table>
+      </section>
+
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>分析区块五：AI质量分析</h3><p>基于当前筛选结果自动提炼问题分布、闭环风险和改进建议，支持月报质量分析直接引用。</p></div><div class="page-tag">AI 分析</div></div>
+        <div class="layout-2">
+          <div class="subpanel">
+            <h4>AI摘要</h4>
+            <p id="marketAiSummary" style="margin:0;color:var(--text);line-height:1.8;">暂无分析结果</p>
+          </div>
+          <div class="subpanel">
+            <h4>AI建议</h4>
+            <ul id="marketAiAdvice"></ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="view-market-offline" class="view">
+      <p class="page-title">市场线下反馈问题</p>
+      <p class="page-subtitle">数据来源于市场线下反馈问题的人工录入台账；其中“产品”指终端产品，如测绘、农业、无人船等。页面支持按日期、进展、产品、项目筛选，并对一个月内的问题进行 AI 总体质量分析。</p>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>筛选条件</h3><p>其中“产品”按终端产品口径统计（如测绘、农业、无人船等），支持按日期、进展、产品、项目筛选，统计卡、图表、直方图、明细表和 AI 分析同步联动。</p></div><div class="page-tag">页面原型 08</div></div>
+        <div class="form-row">
+          <div class="form-item"><label>日期（起）</label><input type="date" id="offlineDateFrom" onchange="renderOfflineMarketView()"></div>
+          <div class="form-item"><label>日期（止）</label><input type="date" id="offlineDateTo" onchange="renderOfflineMarketView()"></div>
+          <div class="form-item"><label>进展</label><select id="offlineProgressFilter" onchange="renderOfflineMarketView()"><option value="all">全部进展</option><option value="待排查">待排查</option><option value="处理中">处理中</option><option value="已解决">已解决</option><option value="需持续观察">需持续观察</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-item"><label>产品（终端产品）</label><select id="offlineProductFilter" onchange="renderOfflineMarketView()"><option value="all">全部产品</option><option value="测绘">测绘</option><option value="农业">农业</option><option value="无人船">无人船</option></select></div>
+          <div class="form-item"><label>项目</label><select id="offlineProjectFilter" onchange="renderOfflineMarketView()"><option value="all">全部项目</option><option value="PointSky">PointSky</option><option value="PointNet">PointNet</option><option value="CGBAS">CGBAS</option><option value="运营平台">运营平台</option></select></div>
+        </div>
+        <div class="release-toolbar">
+          <div class="toolbar-actions">
+            <button class="btn btn-primary" onclick="renderOfflineMarketView()">查询</button>
+            <button class="btn btn-outline" onclick="resetOfflineMarketFilters()">重置</button>
+          </div>
+          <div class="toolbar-actions">
+            <button class="btn btn-outline" onclick="document.getElementById('offlineEntryPanel').scrollIntoView({behavior:'smooth'})">手动录入说明</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="offlineEntryPanel">
+        <div class="section-header"><div class="section-title"><h3>录入字段说明</h3><p>该模块问题均为手动录入，字段口径与线下反馈台账保持一致。</p></div><div class="page-tag">录入说明</div></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>字段</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>序号</td><td>线下反馈记录序号，用于台账管理。</td></tr>
+              <tr><td>设备SN</td><td>现场设备标识。</td></tr>
+              <tr><td>控制器SN</td><td>控制器设备标识。</td></tr>
+              <tr><td>日期</td><td>问题反馈日期。</td></tr>
+              <tr><td>反馈人</td><td>现场或市场反馈人员。</td></tr>
+              <tr><td>区域→产品</td><td>问题所属区域和终端产品线，如测绘、农业、无人船等。</td></tr>
+              <tr><td>问题描述（按反馈人描述）</td><td>按原始反馈内容记录问题现象。</td></tr>
+              <tr><td>问题根因（一段话描述）</td><td>问题根因摘要。</td></tr>
+              <tr><td>问题领域</td><td>问题归属领域，如定位、网络、权限、性能等。</td></tr>
+              <tr><td>进展</td><td>当前处理进展。</td></tr>
+              <tr><td>详细进展</td><td>补充处理细节、动作和结果。</td></tr>
+              <tr><td>备注（排查截图）</td><td>补充说明，可挂排查截图说明。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>分析区块一：问题概览</h3><p>优先看一个月内的线下反馈总量、已解决情况和待处理压力。</p></div><div class="page-tag">分析区块 01</div></div>
+        <div class="top-grid">
+          <div class="metric-card"><div class="metric-label">反馈总数</div><div class="metric-value" id="offlineTotal">0</div><div class="metric-trend" id="offlineTotalTrend">--</div></div>
+          <div class="metric-card"><div class="metric-label">本月新增</div><div class="metric-value" id="offlineNew" style="color:var(--orange)">0</div><div class="metric-trend warn" id="offlineNewTrend">--</div></div>
+          <div class="metric-card"><div class="metric-label">已解决</div><div class="metric-value" id="offlineSolved" style="color:var(--green)">0</div><div class="metric-trend up" id="offlineSolvedTrend">--</div></div>
+          <div class="metric-card"><div class="metric-label">待持续跟踪</div><div class="metric-value" id="offlinePending" style="color:var(--red)">0</div><div class="metric-trend down" id="offlinePendingTrend">--</div></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>分析区块二：问题领域图表</h3><p id="offlineDomainSubtitle">按问题领域查看当前筛选结果下的线下反馈分布，辅助识别重复性质量问题。</p></div><div class="page-tag">分析区块 02</div></div>
+        <div class="layout-2">
+          <div class="subpanel">
+            <h4>问题领域图表</h4>
+            <div class="chart-bars" id="offlineDomainChart"></div>
+          </div>
+          <div class="subpanel">
+            <h4>领域关注结论</h4>
+            <ul id="offlineDomainConclusionList"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>分析区块三：项目分布直方图</h3><p id="offlineHistogramSubtitle">横轴 = 项目，纵轴 = 问题数量，直方图联动反映线下反馈集中项目。</p></div><div class="page-tag">分析区块 03</div></div>
+        <div style="padding:12px 0 4px 0;text-align:center;"><canvas id="offlineHistogram" width="680" height="280" style="max-width:100%;height:auto;background:#fff;border-radius:12px;padding:8px;"></canvas></div>
+        <div style="margin-top:16px; padding:14px 18px; background:#f7faff; border-radius:12px; border-left:4px solid var(--blue-2);">
+          <div style="font-weight:600;font-size:13.5px;color:var(--text);margin-bottom:8px;">项目关注结论</div>
+          <ul id="offlineProjectConclusionList" style="margin:0;padding-left:20px;font-size:13px;color:var(--text);line-height:1.9;"></ul>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>分析区块四：线下反馈明细</h3><p>明细字段与线下反馈手工台账一致，便于后续直接导入或对照维护。</p></div><div class="page-tag">分析区块 04</div></div>
+        <table class="table" id="offlineDetailTable">
+          <thead><tr><th>序号</th><th>设备SN</th><th>控制器SN</th><th>日期</th><th>反馈人</th><th>区域→产品</th><th>项目</th><th>问题描述（按反馈人描述）</th><th>问题根因（一段话描述）</th><th>问题领域</th><th>进展</th><th>详细进展</th><th>备注（排查截图）</th></tr></thead>
+          <tbody id="offlineDetailBody"></tbody>
+        </table>
+      </section>
+
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>分析区块五：AI月度质量分析</h3><p>针对一个月内的线下反馈问题输出总体质量判断、聚焦问题和改进建议，可直接用于月报分析。</p></div><div class="page-tag">AI 分析</div></div>
+        <div class="layout-2">
+          <div class="subpanel">
+            <h4>AI摘要</h4>
+            <p id="offlineAiSummary" style="margin:0;color:var(--text);line-height:1.8;">暂无分析结果</p>
+          </div>
+          <div class="subpanel">
+            <h4>AI建议</h4>
+            <ul id="offlineAiAdvice"></ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="view-audit" class="view">
+      <p class="page-title">审计与闭环管理</p>
+      <p class="page-subtitle">当前页面以审计输出结果展示为主，并新增手工输入入口，支持录入审计问题、整改计划和截图，跟踪问题状态与闭环进展</p>
+
+      <!-- 概览指标 -->
+      <div class="top-grid" style="margin-bottom:22px;">
+        <div class="metric-card"><div class="metric-label">本月审计问题</div><div class="metric-value">12</div><div class="metric-trend warn">较上月 +2</div></div>
+        <div class="metric-card"><div class="metric-label">已闭环</div><div class="metric-value" style="color:var(--green)">9</div><div class="metric-trend up">闭环率 75%</div></div>
+        <div class="metric-card"><div class="metric-label">超期未闭环</div><div class="metric-value" style="color:var(--red)">2</div><div class="metric-trend down">需重点督促</div></div>
+        <div class="metric-card"><div class="metric-label">执行不充分</div><div class="metric-value" style="color:var(--orange)">5</div><div class="metric-trend warn">最常见问题类型</div></div>
+      </div>
+
+      <!-- 筛选区 -->
+      <section class="section">
+        <div class="section-header">
+          <div class="section-title"><h3>筛选查询</h3><p>当前列表展示审计输出结果；支持通过新增输入入口补录数据，并按项目、问题类型、问题状态、创建时间范围进行筛选。</p></div>
+          <div class="page-tag">页面原型 07</div>
+        </div>
+        <div class="form-row">
+          <div class="form-item"><label>项目</label>
+            <select>
+              <option>全部项目</option>
+              <option>PointSky</option>
+              <option>PointNet</option>
+              <option>CGBAS</option>
+              <option>运营平台</option>
+            </select>
+          </div>
+          <div class="form-item"><label>问题类型</label>
+            <select>
+              <option>全部类型</option>
+              <option>执行不充分</option>
+              <option>流程缺失</option>
+              <option>文档不规范</option>
+              <option>其他</option>
+            </select>
+          </div>
+          <div class="form-item"><label>问题状态</label>
+            <select>
+              <option>全部状态</option>
+              <option>已关闭</option>
+              <option>整改中</option>
+              <option>待整改</option>
+              <option>超期未闭环</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-item"><label>创建时间（起）</label><input type="date" value="2026-01-01" /></div>
+          <div class="form-item"><label>创建时间（止）</label><input type="date" value="2026-06-04" /></div>
+        </div>
+        <div class="release-toolbar">
+          <div class="toolbar-actions">
+            <button class="btn btn-primary" onclick="document.getElementById('auditAddPanel').style.display='block'; this.closest('.section').scrollIntoView({behavior:'smooth'})">➕ 新增输入入口</button>
+            <button class="btn btn-outline">🔍 查询</button>
+            <button class="btn btn-outline">重置</button>
+            <button class="btn btn-outline">📥 导出 Excel</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 新增录入表单（默认隐藏，点击"新增"后展开） -->
+      <section class="section" id="auditAddPanel" style="display:none;">
+        <div class="section-header">
+          <div class="section-title"><h3>新增输入入口（审计问题录入）</h3><p>在保留审计输出结果展示的基础上，支持手动录入审计发现并上传截图（单张 &lt;2MB，最多3张）</p></div>
+          <div class="page-tag">录入表单</div>
+        </div>
+        <div class="audit-add-form">
+          <div class="form-row-4">
+            <div class="form-item"><label>创建时间</label><input type="date" value="2026-06-04" /></div>
+            <div class="form-item"><label>项目 <span style="color:var(--red)">*</span></label>
+              <select>
+                <option>请选择项目</option>
+                <option>PointSky</option>
+                <option>PointNet</option>
+                <option>CGBAS</option>
+                <option>运营平台</option>
+              </select>
+            </div>
+            <div class="form-item"><label>发版版本 / Sprint</label><input type="text" placeholder="如 V4.3.3 或 Sprint-12" /></div>
+            <div class="form-item"><label>整体开发活动阶段 <span style="color:var(--red)">*</span></label>
+              <select>
+                <option>请选择阶段</option>
+                <option>需求开发</option>
+                <option>软件发版</option>
+                <option>测试用例执行</option>
+                <option>代码评审</option>
+                <option>其他</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-3">
+            <div class="form-item"><label>问题类型 <span style="color:var(--red)">*</span></label>
+              <select>
+                <option>请选择类型</option>
+                <option>执行不充分</option>
+                <option>流程缺失</option>
+                <option>文档不规范</option>
+                <option>其他</option>
+              </select>
+            </div>
+            <div class="form-item"><label>责任人 <span style="color:var(--red)">*</span></label><input type="text" placeholder="填写责任人姓名" /></div>
+            <div class="form-item"><label>期望整改日期 <span style="color:var(--red)">*</span></label><input type="date" /></div>
+          </div>
+          <div class="form-item" style="margin-bottom:14px;">
+            <label>审计问题描述及进展 <span style="color:var(--red)">*</span></label>
+            <textarea class="form-textarea" placeholder="详细描述审计发现的问题及当前整改进展，可包含背景说明、已采取措施等…"></textarea>
+          </div>
+          <div class="form-row-2">
+            <div class="form-item">
+              <label>问题状态</label>
+              <select>
+                <option>待整改</option>
+                <option>整改中</option>
+                <option>已关闭</option>
+              </select>
+            </div>
+            <div class="form-item"><label>备注</label><input type="text" placeholder="可选，填写补充说明" /></div>
+          </div>
+          <!-- 图片上传 -->
+          <div class="form-item" style="margin-bottom:16px;">
+            <label>截图上传（单张 &lt;2MB，最多3张，仅支持 JPG / PNG）</label>
+            <div class="upload-area" onclick="document.getElementById('auditFileInput').click()">
+              📎 点击或拖拽上传截图（可上传至3张）
+            </div>
+            <input type="file" id="auditFileInput" accept="image/jpeg,image/png" multiple style="display:none" onchange="handleAuditImgUpload(this)" />
+            <div class="img-preview-grid" id="auditImgPreview"></div>
+            <div style="font-size:12px;color:var(--muted);margin-top:6px;">每张图片需小于 2MB，支持 JPG/PNG 格式</div>
+          </div>
+          <div style="display:flex;gap:12px;">
+            <button class="btn btn-green" onclick="submitAuditForm()">✅ 保存记录</button>
+            <button class="btn btn-outline" onclick="document.getElementById('auditAddPanel').style.display='none'">取消</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>AI数据分析</h3><p>调用公司AI网关模型，对当前审计输出结果和新增输入记录自动生成闭环风险、问题类别分布和整改建议。</p></div><div class="page-tag">AI 分析</div></div>
+        <div class="layout-2">
+          <div class="subpanel">
+            <h4>AI摘要</h4>
+            <p id="auditAiSummary" style="margin:0;color:var(--text);line-height:1.8;">当前审计问题以输出结果展示为主，新增输入入口用于补录与维护；后续接入公司AI网关模型后，可自动输出超期未闭环、重复问题和整改进展判断。</p>
+          </div>
+          <div class="subpanel">
+            <h4>AI建议</h4>
+            <ul id="auditAiAdvice"><li>重点跟踪超期未闭环项与重复出现的问题类型。</li><li>建议将新增输入入口补录的数据与输出结果统一纳入月报审计分析。</li><li>可直接生成“审计与闭环”章节的质量分析初稿。</li></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 审计记录列表 -->
+      <section class="section">
+        <div class="section-header">
+          <div class="section-title"><h3>审计问题记录列表</h3><p>共 12 条记录，下方展示 3 条演示数据，实际数据按筛选条件加载。</p></div>
+          <div class="page-tag">记录列表</div>
+        </div>
+        <div class="audit-table-wrap">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th style="width:44px;">序号</th>
+                <th style="width:100px;">创建时间</th>
+                <th style="width:80px;">项目</th>
+                <th style="width:120px;">发版版本 / Sprint</th>
+                <th style="width:110px;">整体开发活动阶段</th>
+                <th style="min-width:260px;">审计问题描述及进展</th>
+                <th style="width:80px;">截图</th>
+                <th style="width:90px;">问题类型</th>
+                <th style="width:72px;">责任人</th>
+                <th style="width:100px;">期望整改日期</th>
+                <th style="width:90px;">问题状态</th>
+                <th style="width:100px;">实际整改日期</th>
+                <th style="width:120px;">备注</th>
+                <th style="width:72px;">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td style="white-space:nowrap;">2026年1月7日</td>
+                <td><span class="chip blue">地基</span></td>
+                <td>V3.3.3</td>
+                <td><span class="audit-stage-tag stage-req">需求开发</span></td>
+                <td class="audit-desc">查《4063规测协议需求》发现该需求描述是基于测试版角色更新，缺少可读性，需要按照需求模板重新完善，且组织相关角色总评。<br><span style="color:var(--muted);font-size:12px;">进展：已按模板更新，等待角色评审确认</span></td>
+                <td>
+                  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='42' viewBox='0 0 60 42'%3E%3Crect width='60' height='42' rx='8' fill='%23e8eefc'/%3E%3Ctext x='30' y='24' text-anchor='middle' font-size='10' fill='%236b7a90'%3E截图%3C/text%3E%3C/svg%3E"
+                    class="audit-thumb" onclick="openAuditImg(this)" alt="审计截图1" />
+                </td>
+                <td><span class="chip orange">执行不充分</span></td>
+                <td>杜俊峰</td>
+                <td style="white-space:nowrap;">2026年1月16日</td>
+                <td><span class="chip green">已关闭</span></td>
+                <td style="white-space:nowrap;">2026年1月8日</td>
+                <td>—</td>
+                <td><button class="btn btn-outline" style="padding:5px 10px;font-size:12px;">编辑</button></td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td style="white-space:nowrap;">2026年1月8日</td>
+                <td><span class="chip red">星基</span></td>
+                <td>V4.3.3</td>
+                <td><span class="audit-stage-tag stage-release">软件发版</span></td>
+                <td class="audit-desc">查《12月30日发版，1月8日审计》，还不能发版，软件发版基础不可靠，要分析下拦阻发版的原因。<br><span style="color:var(--muted);font-size:12px;">进展：1月16日发版，生产环境 & 生产环境发布</span></td>
+                <td>
+                  <div class="audit-thumb-placeholder" onclick="document.getElementById('auditFileInput').click()">+图片</div>
+                </td>
+                <td><span class="chip gray">其他</span></td>
+                <td>郭慧军</td>
+                <td style="white-space:nowrap;">2026年1月16日</td>
+                <td><span class="chip green">已关闭</span></td>
+                <td style="white-space:nowrap;">2026年1月16日</td>
+                <td style="font-size:12px;color:var(--muted);">周会已升级跟踪</td>
+                <td><button class="btn btn-outline" style="padding:5px 10px;font-size:12px;">编辑</button></td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td style="white-space:nowrap;">2026年1月22日</td>
+                <td><span class="chip blue">运营平台</span></td>
+                <td>V1.12.1.0</td>
+                <td><span class="audit-stage-tag stage-test">测试用例执行</span></td>
+                <td class="audit-desc">在批出提交过时，还是有访用例按照步骤，实现重新审查项测试用例已自动化执行了测试用例的行为步骤，且目前容易已容易被迁置、见截图沟通，以与捷浏沟通，模型优化、域东方文宇一…<br><span style="color:var(--muted);font-size:12px;">进展：测试用例优化中，已同步给研发负责人</span></td>
+                <td>
+                  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='42' viewBox='0 0 60 42'%3E%3Crect width='60' height='42' rx='8' fill='%23e8eefc'/%3E%3Ctext x='30' y='24' text-anchor='middle' font-size='10' fill='%236b7a90'%3E截图%3C/text%3E%3C/svg%3E"
+                    class="audit-thumb" onclick="openAuditImg(this)" alt="审计截图3" />
+                </td>
+                <td><span class="chip gray">其他</span></td>
+                <td>刘丽</td>
+                <td style="white-space:nowrap;">2026年1月22日</td>
+                <td><span class="chip orange">整改中</span></td>
+                <td style="white-space:nowrap;">—</td>
+                <td>—</td>
+                <td><button class="btn btn-outline" style="padding:5px 10px;font-size:12px;">编辑</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="footer-note">💡 问题状态说明：<strong style="color:var(--green)">已关闭</strong> = 整改完成并通过复审；<strong style="color:var(--orange)">整改中</strong> = 责任人正在处理；<strong style="color:var(--muted)">待整改</strong> = 尚未开始整改；<strong style="color:var(--red)">超期未闭环</strong> = 已超出期望整改日期</div>
+      </section>
+    </div>
+
+    <!-- 图片预览弹窗 -->
+    <div class="audit-img-modal" id="auditImgModal" onclick="closeAuditImg()">
+      <span class="audit-img-modal-close" onclick="closeAuditImg()">✕</span>
+      <img id="auditImgModalSrc" src="" alt="审计截图放大" />
+    </div>
+
+    <div id="view-report" class="view">
+      <p class="page-title">月报生成中心</p>
+      <p class="page-subtitle">登录后才能进入的核心工作台，负责月报参数设置、调用公司AI网关模型生成分析内容、匹配模板并输出可编辑PPT报告</p>
+      <div class="banner">权限说明：普通成员可以生成和编辑月报初稿；管理员额外拥有模板维护、PPT模板导入、AI设计板块配置和正式导出权限。</div>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>生成参数设置</h3><p>选择月份、产品线、输出类型后，系统自动拉取数据并生成初稿。</p></div><div class="page-tag">页面原型 07</div></div>
+        <div class="form-row">
+          <div class="form-item"><label>统计月份</label><input type="month" value="2026-05" /></div>
+          <div class="form-item"><label>产品线范围</label><select><option>PointSky</option><option>PointNet</option><option>CGBAS</option><option>运营平台</option></select></div>
+          <div class="form-item"><label>输出版本</label><select><option>管理层版（精简20页）</option><option>执行层版（详细35页）</option></select></div>
+          <div class="form-item"><label>月报模板</label><select><option>公司通用质量月报模板（当前生效）</option><option>引用管理员新导入模板</option></select></div>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;"><button class="btn btn-primary">🤖 调用公司AI网关模型生成初稿</button><button class="btn btn-outline">🧩 引用模板管理配置</button><button class="btn btn-outline">📊 仅导出数据汇总</button></div>
+        <div class="footer-note">本次月报生成会直接引用各数据模块内的 AI 数据分析结果，并按管理员维护的 PPT 模板、首页/目录/章节/正文设计配置自动生成可编辑 PPT 报告。</div>
+      </section>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>月报PPT生成流程</h3><p>把“登录 -> 选参数 -> 生成 -> 校验 -> 导出”串成一条线。</p></div><div class="page-tag">页面原型 08</div></div>
+        <div class="flow">
+          <div class="flow-step"><h5>① 登录认证</h5><p>账号、密码、数字验证码校验通过后，才能进入月报工作台。</p></div>
+          <div class="flow-step"><h5>② 选择参数</h5><p>选择月份、产品线、输出版本，并关联管理员发布的 PPT 模板方案。</p></div>
+          <div class="flow-step"><h5>③ AI生成初稿</h5><p>调用公司AI网关模型，汇总各数据模块的 AI 数据分析并填充到首页、目录、章节页和正文页。</p></div>
+          <div class="flow-step"><h5>④ 审核导出</h5><p>校验空页、重复页、模板映射和权限规则后导出正式PPTX。</p></div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>PPT页面预览</h3><p>展示首页、目录、章节页、发版记录页、任务工时页、缺陷页等自动生成内容。</p></div><div class="page-tag">页面原型 09-12</div></div>
+        <div class="proto-slides">
+          <div class="slide"><div class="slide-top"><h4>P01 封面 + 总体结论</h4><p>月份、产品线、汇报人、一句话结论。</p></div><div class="slide-body"><div class="mini-cards"><div class="mini-card"><div class="k">产品线</div><div class="v">PointSky</div></div><div class="mini-card"><div class="k">统计月</div><div class="v">2026.05</div></div><div class="mini-card"><div class="k">总体状态</div><div class="v" style="color:var(--orange)">关注</div></div></div><div class="subpanel" style="padding:13px;"><div class="footer-note" style="margin-top:0;"><strong>AI结论：</strong>整体质量可控，但CGBAS和运营平台的发版监控、缺陷增幅、临时任务数量仍需重点关注。</div></div></div></div>
+          <div class="slide"><div class="slide-top"><h4>P02 目录页</h4><p>目录由模板管理中的 AI 设计板块自动生成，并与最终章节保持一致。</p></div><div class="slide-body"><table class="table"><tr><th>章节</th><th>页码</th></tr><tr><td>1. 总体概览</td><td>03</td></tr><tr><td>2. 发版记录</td><td>06</td></tr><tr><td>3. 项目管理中心</td><td>07</td></tr><tr><td>4. 研发缺陷中心</td><td>08</td></tr></table></div></div>
+          <div class="slide"><div class="slide-top"><h4>P03 首页概览页</h4><p>按产品汇总展示在研项目、发版次数、缺陷变化和临时任务数量。</p></div><div class="slide-body"><table class="table"><tr><th>产品</th><th>在研项目</th><th>发版次数</th><th>缺陷数量</th></tr><tr><td>PointSky</td><td>5</td><td>4</td><td>18（+2）</td></tr><tr><td>PointNet</td><td>4</td><td>3</td><td>14（-1）</td></tr></table></div></div>
+          <div class="slide"><div class="slide-top"><h4>P04 章节分隔页</h4><p>章节页采用模板管理中配置的标准 AI 设计板块样式，支持统一章节标题、副标题和背景元素。</p></div><div class="slide-body"><div class="subpanel" style="height:100%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--blue);">第二章｜研发质量分析</div></div></div>
+          <div class="slide"><div class="slide-top"><h4>P06 发版记录概览页</h4><p>展示本月发版总次数、失败次数、版本类型分布和重点异常记录。</p></div><div class="slide-body"><div class="mini-cards"><div class="mini-card"><div class="k">发版总次数</div><div class="v">18</div></div><div class="mini-card"><div class="k">失败次数</div><div class="v" style="color:var(--red)">2</div></div><div class="mini-card"><div class="k">异常监控</div><div class="v" style="color:var(--orange)">3</div></div></div><table class="table"><tr><th>项目</th><th>版本类型</th><th>监控</th></tr><tr><td>CGBAS</td><td>热修复版</td><td>关注</td></tr><tr><td>运营平台</td><td>热修复版</td><td>异常</td></tr></table></div></div>
+          <div class="slide"><div class="slide-top"><h4>P07 任务工时分析页</h4><p>展示任务完成率、超期工时、临时任务和责任人负载。</p></div><div class="slide-body"><div class="mini-cards"><div class="mini-card"><div class="k">任务完成率</div><div class="v" style="color:var(--green)">86%</div></div><div class="mini-card"><div class="k">超期工时</div><div class="v" style="color:var(--red)">112h</div></div><div class="mini-card"><div class="k">临时任务占比</div><div class="v" style="color:var(--purple)">15%</div></div></div><table class="table"><tr><th>摘要</th><th>内容</th></tr><tr><td>关注</td><td>运营平台临时任务占比较高，影响原计划任务完成。</td></tr><tr><td>风险</td><td>CGBAS 超期工时偏高，建议优化排期。</td></tr></table></div></div>
+        </div>
+      </section>
+    </div>
+
+    <div id="view-template" class="view">
+      <p class="page-title">模板管理</p>
+      <p class="page-subtitle">管理员专属：保留【公司通用质量月报模板】作为基础模板，支持导入 PPT 模板，并维护首页、目录、各章节、正文等 AI 设计板块</p>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>基础模板保留区</h3><p>当前模板管理保留公司通用质量月报模板，作为月报生成中心的默认基础模板。</p></div><div class="page-tag">管理员页 A1</div></div>
+        <div class="cards-2">
+          <div class="template-card selected"><h5>✅ 公司通用质量月报模板</h5><p>作为系统当前唯一保留的基础模板，统一承载月报首页、目录、章节页、正文页的底版样式，并与月报生成中心直接关联。</p><div style="margin-top:12px;"><span class="chip green">当前生效</span> <span class="chip gray">v2.0</span></div></div>
+          <div class="template-card"><h5>📥 PPT模板导入入口</h5><p>管理员可导入新的 PPT 模板文件，系统自动提取母版、版式、字体、配色和占位区域，作为 AI 设计板块的编辑基础。</p><div style="margin-top:12px;"><span class="chip blue">支持导入 .ppt / .pptx</span> <span class="chip gray">待发布</span></div></div>
+        </div>
+        <div style="margin-top:14px; display:flex; gap:12px; flex-wrap:wrap;"><button class="btn btn-primary">📥 导入PPT模板</button><button class="btn btn-outline">📝 编辑基础模板</button><button class="btn btn-outline">🔗 发布到月报生成中心</button></div>
+      </section>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>AI设计板块</h3><p>除基础模板外，管理员可分别维护 PPT 的 AI 设计板块，包括首页、目录、章节分隔页和正文页等。</p></div><div class="page-tag">管理员页 A1-1</div></div>
+        <table class="table">
+          <tr><th>设计板块</th><th>当前样式</th><th>可编辑内容</th><th>AI生成约束</th><th>操作</th></tr>
+          <tr><td>首页</td><td>深蓝标题 + 结论卡片</td><td>标题区、汇报人、结论卡、背景图形</td><td>必须突出月份、产品线、总体结论</td><td>编辑 / 预览</td></tr>
+          <tr><td>目录</td><td>双列目录清单</td><td>目录层级、页码样式、章节缩进</td><td>必须与最终生成章节一一对应</td><td>编辑 / 预览</td></tr>
+          <tr><td>章节页</td><td>章节标题 + 副标题</td><td>标题文案、背景色块、章节编号</td><td>必须与页面编排规则联动</td><td>编辑 / 预览</td></tr>
+          <tr><td>正文页</td><td>图表 + 结论混排</td><td>图表区、表格区、AI分析区、备注区</td><td>必须支持图表和 AI 数据分析同步填充</td><td>编辑 / 预览</td></tr>
+        </table>
+      </section>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>模板与月报生成中心关联</h3><p>设置好模板和 AI 设计板块后，支持直接关联月报生成中心生成 PPT 报告。</p></div><div class="page-tag">管理员页 A1-2</div></div>
+        <div class="layout-2">
+          <div class="subpanel"><h4>当前关联关系</h4><ul><li>基础模板：公司通用质量月报模板</li><li>首页设计：已启用 v2.0</li><li>目录设计：已启用自动目录样式</li><li>正文设计：已启用图表 + AI分析双栏版式</li></ul></div>
+          <div class="subpanel"><h4>生成联动说明</h4><ul><li>月报生成中心选择模板时默认引用当前发布模板</li><li>调用公司AI网关模型生成的各模块分析，会自动落到正文 AI 数据分析区</li><li>管理员发布新模板后，下一次生成的 PPT 报告自动生效</li></ul></div>
+        </div>
+      </section>
+    </div>
+
+    <div id="view-layout" class="view">
+      <p class="page-title">页面编排规则</p>
+      <p class="page-subtitle">管理员专属：配置系统如何将数据自动编排到PPT每一页，实现“有数据则有内容，无数据则不显示”</p>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>自动分页与条件显示规则</h3><p>配置每类数据超过多少条目时自动拆分成多页，避免内容过长。</p></div><div class="page-tag">管理员页 A2</div></div>
+        <table class="table">
+          <tr><th>页面类型</th><th>触发条件</th><th>最大条目/页</th><th>自动拆页规则</th><th>空白处理</th></tr>
+          <tr><td>发版记录明细</td><td>发版记录 &gt; 0</td><td>8条/页</td><td>按项目和版本类型排序后分页</td><td>无记录则显示“本月无发版记录”</td></tr>
+          <tr><td>任务工时清单</td><td>任务数据 &gt; 0</td><td>8条/页</td><td>超出自动分页，并按项目分组</td><td>无数据则提示未接入工时数据</td></tr>
+          <tr><td>市场问题清单</td><td>遗留+新增问题合计 &gt; 0</td><td>8条/页</td><td>超出自动分页，标注“第N页/共M页”</td><td>无问题则隐藏该页</td></tr>
+          <tr><td>研发缺陷明细</td><td>缺陷数 &gt; 0</td><td>10条/页</td><td>按严重性与模块排序后分页</td><td>无缺陷则显示说明卡</td></tr>
+        </table>
+      </section>
+    </div>
+
+    <div id="view-export" class="view">
+      <p class="page-title">PPT校验与导出</p>
+      <p class="page-subtitle">导出前自动校验月报完整性，同时校验角色权限和页面访问边界</p>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>导出前校验报告</h3><p>系统在导出PPTX前自动执行以下检查。</p></div><div class="page-tag">页面原型 14</div></div>
+        <table class="table">
+          <tr><th>校验项</th><th>检查结果</th><th>说明</th><th>处理建议</th></tr>
+          <tr><td>登录状态校验</td><td><span class="chip green">✅ 通过</span></td><td>已登录用户可进入导出页</td><td>无需处理</td></tr>
+          <tr><td>角色权限校验</td><td><span class="chip green">✅ 通过</span></td><td>当前角色菜单与页面权限一致</td><td>无需处理</td></tr>
+          <tr><td>发版记录映射完整性</td><td><span class="chip green">✅ 通过</span></td><td>发版记录字段已映射到发版概览页</td><td>无需处理</td></tr>
+          <tr><td>任务工时数据完整性</td><td><span class="chip green">✅ 通过</span></td><td>任务完成率、超期工时、临时任务均已成功映射</td><td>无需处理</td></tr>
+          <tr><td>AI结论确认</td><td><span class="chip orange">⚠ 待确认</span></td><td>P07任务工时页AI生成内容未经人工确认</td><td>建议人工审阅后再导出正式版</td></tr>
+        </table>
+        <div style="margin-top:18px; display:flex; gap:12px; flex-wrap:wrap;"><button class="btn btn-green">✅ 校验通过，导出 PPTX</button><button class="btn btn-outline">📄 导出 PDF 版本</button><button class="btn btn-outline">💾 保存草稿（v1）</button></div>
+      </section>
+    </div>
+
+    <div id="view-account" class="view">
+      <p class="page-title">账号权限管理</p>
+      <p class="page-subtitle">管理员专属：维护账号、角色、状态、失败次数和最近登录时间</p>
+      <section class="section">
+        <div class="section-header"><div class="section-title"><h3>账号列表</h3><p>这页对应详细设计里的账号状态、锁定规则、密码重置和角色管理。</p></div><div class="page-tag">管理员页 A3</div></div>
+        <table class="table">
+          <tr><th>账号</th><th>姓名</th><th>角色</th><th>状态</th><th>连续失败次数</th><th>最近登录时间</th><th>操作</th></tr>
+          <tr><td>admin</td><td>系统管理员</td><td><span class="chip blue">管理员</span></td><td><span class="chip green">启用</span></td><td>0</td><td>2026-06-04 11:30</td><td>重置密码 / 调整角色</td></tr>
+          <tr><td>member</td><td>质量成员</td><td><span class="chip purple">普通成员</span></td><td><span class="chip green">启用</span></td><td>1</td><td>2026-06-04 10:52</td><td>重置密码 / 禁用账号</td></tr>
+          <tr><td>dev001</td><td>研发负责人</td><td><span class="chip purple">普通成员</span></td><td><span class="chip orange">临时锁定</span></td><td>5</td><td>2026-06-04 09:18</td><td>解除锁定</td></tr>
+        </table>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+  const viewMap = {
+    login: '登录认证',
+    noauth: '无权限提示',
+    home: '首页总览',
+    release: '发版记录',
+    workhour: '项目管理中心',
+    defect: '研发缺陷中心',
+    market: '市场问题中心',
+    audit: '审计与闭环',
+    report: '月报生成中心',
+    template: '模板管理',
+    layout: '页面编排规则',
+    export: 'PPT校验与导出',
+    account: '账号权限管理'
+  };
+
+  const demoUsers = {
+    admin: { account: 'admin', password: '123456', role: 'admin', roleName: '管理员', name: '系统管理员' },
+    member: { account: 'member', password: '123456', role: 'member', roleName: '普通成员', name: '质量成员' }
+  };
+
+  let currentCaptcha = '';
+  let currentUser = null;
+  let loginFailCount = 0;
+
+  function generateCaptcha() {
+    return String(Math.floor(1000 + Math.random() * 9000));
+  }
+
+  function refreshCaptcha() {
+    currentCaptcha = generateCaptcha();
+    document.getElementById('captchaBox').textContent = currentCaptcha;
+    const captchaInput = document.getElementById('loginCaptcha');
+    if (captchaInput) captchaInput.value = '';
+  }
+
+  function fillDemo(type) {
+    const user = demoUsers[type];
+    document.getElementById('loginAccount').value = user.account;
+    document.getElementById('loginPassword').value = user.password;
+    document.getElementById('loginCaptcha').value = currentCaptcha;
+    setLoginTip(type === 'admin' ? '已填入管理员演示账号。' : '已填入普通成员演示账号。', '#1f4e79');
+  }
+
+  function setLoginTip(message, color) {
+    const tip = document.getElementById('loginTip');
+    tip.textContent = message || '';
+    tip.style.color = color || 'var(--red)';
+  }
+
+  function applyMenuPermission() {
+    document.querySelectorAll('.menu-item').forEach(item => {
+      const view = item.dataset.view;
+      const roleLimit = item.dataset.role;
+      if (view === 'login') {
+        item.classList.remove('hidden');
+        return;
+      }
+      if (!currentUser) {
+        item.classList.add('hidden');
+        return;
+      }
+      if (roleLimit === 'admin' && currentUser.role !== 'admin') {
+        item.classList.add('hidden');
+      } else {
+        item.classList.remove('hidden');
+      }
+    });
+  }
+
+  function updateUserPanel() {
+    const panel = document.getElementById('userPanel');
+    const name = document.getElementById('sidebarUserName');
+    const role = document.getElementById('sidebarUserRole');
+    const homeAccount = document.getElementById('homeUserAccount');
+    const homeRole = document.getElementById('homeUserRole');
+
+    if (currentUser) {
+      panel.classList.add('show');
+      name.textContent = currentUser.name + '（' + currentUser.account + '）';
+      role.textContent = '当前角色：' + currentUser.roleName;
+      homeAccount.textContent = currentUser.account;
+      homeRole.textContent = currentUser.roleName;
+    } else {
+      panel.classList.remove('show');
+      name.textContent = '未登录';
+      role.textContent = '请先完成账号认证';
+      homeAccount.textContent = '-';
+      homeRole.textContent = '-';
+    }
+  }
+
+  function markActiveMenu(viewId) {
+    document.querySelectorAll('.menu-item').forEach(item => {
+      item.classList.remove('active');
+      if (item.dataset.view === viewId) item.classList.add('active');
+    });
+  }
+
+  function showDefaultAfterLogin() {
+    if (!currentUser) {
+      showView('login');
+      return;
+    }
+    showView('home');
+  }
+
+  function showView(viewId) {
+    const target = document.getElementById('view-' + viewId);
+    if (!target) return;
+
+    if (!currentUser && viewId !== 'login' && viewId !== 'noauth') {
+      setLoginTip('请先登录后再进入系统页面。', 'var(--red)');
+      viewId = 'login';
+    }
+
+    if (currentUser && ['template', 'layout', 'account'].includes(viewId) && currentUser.role !== 'admin') {
+      viewId = 'noauth';
+    }
+
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + viewId).classList.add('active');
+    markActiveMenu(viewId);
+    document.querySelector('.content').scrollTop = 0;
+  }
+
+  function handleLogin() {
+    const account = document.getElementById('loginAccount').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+    const captcha = document.getElementById('loginCaptcha').value.trim();
+
+    if (!account) { setLoginTip('请输入账号'); return; }
+    if (!password) { setLoginTip('请输入密码'); return; }
+    if (!captcha) { setLoginTip('请输入数字验证码'); return; }
+    if (captcha !== currentCaptcha) {
+      loginFailCount += 1;
+      setLoginTip('验证码错误，请重新输入');
+      refreshCaptcha();
+      return;
+    }
+
+    const matchedUser = Object.values(demoUsers).find(user => user.account === account && user.password === password);
+    if (!matchedUser) {
+      loginFailCount += 1;
+      if (loginFailCount >= 5) {
+        setLoginTip('账号已临时锁定，请稍后重试或联系管理员');
+      } else {
+        setLoginTip('账号或密码错误');
+      }
+      refreshCaptcha();
+      return;
+    }
+
+    loginFailCount = 0;
+    currentUser = matchedUser;
+    updateUserPanel();
+    applyMenuPermission();
+    setLoginTip('登录成功，正在进入系统首页。', 'var(--green)');
+    showView('home');
+  }
+
+  function logout() {
+    currentUser = null;
+    updateUserPanel();
+    applyMenuPermission();
+    refreshCaptcha();
+    document.getElementById('loginAccount').value = '';
+    document.getElementById('loginPassword').value = '';
+    document.getElementById('loginCaptcha').value = '';
+    setLoginTip('已退出登录。', '#1f4e79');
+    showView('login');
+  }
+
+  function quickSwitchRole(roleType) {
+    currentUser = demoUsers[roleType];
+    updateUserPanel();
+    applyMenuPermission();
+    showView('home');
+  }
+
+  refreshCaptcha();
+  updateUserPanel();
+  applyMenuPermission();
+  showView('login');
+
+
+
+
+  /* ===== 发版记录 · 手动新增编辑 + 三条件筛选联动 ===== */
+  let releaseAllRecords = [
+    { id: 1, business: '产品发布', project: 'PointSky', version: 'PS-2.3.1', desc: '新增市场问题追踪与月报优化', type: '正式版', date: '2026-05-06', success: '成功', monitor: '正常' },
+    { id: 2, business: '热修复发布', project: 'PointNet', version: 'PN-1.8.4-HF1', desc: '修复报表导出乱码与权限缓存问题', type: 'hotfix版', date: '2026-05-10', success: '成功', monitor: '关注' },
+    { id: 3, business: '热修复发布', project: 'CGBAS', version: 'CG-3.1.7-HF1', desc: '修复接口兼容导致的异常中断', type: 'hotfix版', date: '2026-05-14', success: '失败', monitor: '关注' },
+    { id: 4, business: '产品发布', project: '运营平台', version: 'YY-4.0.2', desc: '交付发布流程调整与监控增强', type: '正式版', date: '2026-05-18', success: '成功', monitor: '正常' },
+    { id: 5, business: '产品发布', project: 'PointSky', version: 'PS-2.4.0', desc: '发布统一质量看板正式能力', type: '正式版', date: '2026-06-04', success: '成功', monitor: '正常' },
+    { id: 6, business: '热修复发布', project: '运营平台', version: 'YY-4.0.2-HF2', desc: '紧急修复状态同步异常', type: 'hotfix版', date: '2026-06-05', success: '失败', monitor: '异常' },
+    { id: 7, business: '产品发布', project: 'CGBAS', version: 'CG-3.2.0', desc: '补齐审计闭环与风险跟踪能力', type: '正式版', date: '2026-06-08', success: '成功', monitor: '关注' },
+    { id: 8, business: '热修复发布', project: 'PointNet', version: 'PN-1.9.0-HF1', desc: '修复登录认证偶发超时问题', type: 'hotfix版', date: '2026-06-11', success: '成功', monitor: '正常' }
+  ];
+
+  function releaseMonthMatches(recordDate, filterValue) {
+    if (!filterValue) return true;
+    if (filterValue === '2026') return recordDate.startsWith('2026-');
+    return recordDate.startsWith(filterValue);
+  }
+
+  function getFilteredReleaseRecords() {
+    const month = document.getElementById('releaseMonthFilter')?.value || '2026';
+    const project = document.getElementById('releaseProjectFilter')?.value || 'all';
+    const type = document.getElementById('releaseTypeFilter')?.value || 'all';
+
+    return releaseAllRecords
+      .filter(item => {
+        if (!releaseMonthMatches(item.date, month)) return false;
+        if (project !== 'all' && item.project !== project) return false;
+        if (type !== 'all' && item.type !== type) return false;
+        return true;
+      })
+      .sort((a, b) => b.date.localeCompare(a.date));
+  }
+
+  function getReleaseChipClass(value, kind) {
+    if (kind === 'success') return value === '成功' ? 'green' : 'red';
+    if (kind === 'monitor') {
+      if (value === '正常') return 'green';
+      if (value === '关注') return 'orange';
+      return 'red';
+    }
+    return 'blue';
+  }
+
+  function renderReleaseHistogram(records) {
+    const canvas = document.getElementById('releaseHistogram');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const padL = 60, padR = 30, padT = 30, padB = 60;
+    const chartW = W - padL - padR, chartH = H - padT - padB;
+    ctx.clearRect(0, 0, W, H);
+
+    const projectMap = {};
+    records.forEach(r => { projectMap[r.project] = (projectMap[r.project] || 0) + 1; });
+    const bars = Object.entries(projectMap).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
+
+    if (!bars.length) {
+      ctx.fillStyle = '#999'; ctx.font = '14px Microsoft YaHei'; ctx.textAlign = 'center';
+      ctx.fillText('暂无发版数据', W / 2, H / 2);
+      const list = document.getElementById('releaseConclusionList');
+      if (list) list.innerHTML = '<li>当前筛选条件下暂无发版记录</li>';
+      return;
+    }
+
+    const maxCount = Math.max(...bars.map(b => b.count), 1);
+    const barW = Math.min(70, chartW / bars.length * 0.58);
+    const gap = (chartW - barW * bars.length) / (bars.length + 1);
+
+    ctx.strokeStyle = '#ccc'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + chartH);
+    ctx.lineTo(padL + chartW, padT + chartH);
+    ctx.stroke();
+
+    ctx.fillStyle = '#888'; ctx.font = '11px Microsoft YaHei'; ctx.textAlign = 'right';
+    for (let i = 0; i <= 5; i++) {
+      const y = padT + chartH * (1 - i / 5);
+      const val = Math.round(maxCount * i / 5);
+      ctx.fillText(val, padL - 6, y + 4);
+      if (i > 0) {
+        ctx.strokeStyle = '#eee';
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + chartW, y);
+        ctx.stroke();
+      }
+    }
+
+    const colors = ['#1f4e79', '#1f9d65', '#f0a43a', '#7a5af8', '#00bcd4'];
+    bars.forEach((bar, i) => {
+      const x = padL + gap + i * (barW + gap);
+      const barH = (bar.count / maxCount) * chartH;
+      const y = padT + chartH - barH;
+      const grad = ctx.createLinearGradient(x, y, x, y + barH);
+      grad.addColorStop(0, colors[i % colors.length]);
+      grad.addColorStop(1, colors[i % colors.length] + 'cc');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(x, y, barW, barH, [4, 4, 0, 0]);
+      ctx.fill();
+      ctx.fillStyle = '#333'; ctx.font = 'bold 12px Microsoft YaHei'; ctx.textAlign = 'center';
+      ctx.fillText(bar.count, x + barW / 2, y - 6);
+      ctx.save();
+      ctx.translate(x + barW / 2, padT + chartH + 8);
+      ctx.rotate(-0.25);
+      ctx.fillStyle = '#555'; ctx.font = '11px Microsoft YaHei'; ctx.textAlign = 'right';
+      ctx.fillText(bar.name, 0, 10);
+      ctx.restore();
+    });
+
+    ctx.save();
+    ctx.translate(16, padT + chartH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = '#666'; ctx.font = '12px Microsoft YaHei'; ctx.textAlign = 'center';
+    ctx.fillText('发版次数', 0, 0);
+    ctx.restore();
+
+    ctx.fillStyle = '#666'; ctx.font = '12px Microsoft YaHei'; ctx.textAlign = 'center';
+    ctx.fillText('项目名称', padL + chartW / 2, H - 8);
+
+    const top = bars[0];
+    const failCount = records.filter(r => r.success === '失败').length;
+    const list = document.getElementById('releaseConclusionList');
+    if (list) {
+      list.innerHTML =
+        '<li><strong>' + top.name + '</strong> 在当前筛选结果中发版次数最多（' + top.count + '次），建议优先关注其版本发布节奏。</li>' +
+        '<li>当前筛选结果中失败发版 <strong>' + failCount + '</strong> 次，建议结合手动新增/编辑记录持续补齐发版复盘信息。</li>' +
+        '<li>图表统计与月份、项目名称、版本类型 3 个筛选条件实时联动，可直接用于月报概览页面。</li>';
+    }
+  }
+
+  function renderReleaseAiAnalysis(records) {
+    const summary = document.getElementById('releaseAiSummary');
+    const advice = document.getElementById('releaseAiAdvice');
+    if (!summary || !advice) return;
+    if (!records.length) {
+      summary.textContent = '当前筛选条件下暂无发版记录，AI 无法生成发版质量判断。';
+      advice.innerHTML = '<li>建议放宽月份、项目或版本类型筛选后重新分析。</li>';
+      return;
+    }
+    const successCount = records.filter(r => r.success === '成功').length;
+    const failedCount = records.filter(r => r.success === '失败').length;
+    const riskCount = records.filter(r => r.monitor !== '正常').length;
+    const projectMap = {};
+    records.forEach(r => { projectMap[r.project] = (projectMap[r.project] || 0) + 1; });
+    const topProject = Object.entries(projectMap).sort((a, b) => b[1] - a[1])[0];
+    summary.textContent = 'AI 判断：当前筛选结果共 ' + records.length + ' 次发版，成功 ' + successCount + ' 次，失败 ' + failedCount + ' 次；' + topProject[0] + ' 发版频次最高，且重点监控记录 ' + riskCount + ' 条，建议结合过程监控结果评估版本节奏稳定性。';
+    advice.innerHTML =
+      '<li>优先复盘失败发版和过程监控为“异常”的记录，沉淀标准回归清单。</li>' +
+      '<li><strong>' + topProject[0] + '</strong> 当前发版频次最高，建议重点关注热修复版占比和上线稳定性。</li>' +
+      '<li>可将该 AI 结果直接作为月报发版记录章节的分析初稿。</li>';
+  }
+
+  function renderReleaseView() {
+    const records = getFilteredReleaseRecords();
+    const total = records.length;
+    const successCount = records.filter(r => r.success === '成功').length;
+    const failedCount = records.filter(r => r.success === '失败').length;
+    const riskCount = records.filter(r => r.monitor !== '正常').length;
+    const month = document.getElementById('releaseMonthFilter')?.value || '2026';
+
+    setText('releaseTotal', total);
+    setText('releaseSuccess', successCount);
+    setText('releaseFailed', failedCount);
+    setText('releaseRisk', riskCount);
+
+    setText('releaseTotalTrend', month === '2026' ? '2026年范围内实时统计' : month + ' 实时统计');
+    setText('releaseSuccessTrend', total ? '成功率 ' + Math.round(successCount / total * 100) + '%' : '暂无数据');
+    setText('releaseFailedTrend', failedCount ? '需重点复盘失败发版' : '当前无失败记录');
+    setText('releaseRiskTrend', riskCount ? '关注/异常共 ' + riskCount + ' 次' : '监控状态整体稳定');
+
+    const subtitle = document.getElementById('releaseChartSubtitle');
+    if (subtitle) subtitle.textContent = '按项目汇总当前筛选条件下的发版次数。当前结果共 ' + total + ' 条，统计结果与月份 / 项目名称 / 版本类型筛选实时联动。';
+
+    renderReleaseHistogram(records);
+    renderReleaseAiAnalysis(records);
+
+    const body = document.getElementById('releaseTableBody');
+    if (body) {
+      body.innerHTML = '';
+      if (!records.length) {
+        body.innerHTML = '<tr><td colspan="10" class="empty-state">暂无符合条件的发版记录</td></tr>';
+      } else {
+        records.forEach((item, idx) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td>' + (idx + 1) + '</td>' +
+            '<td>' + item.business + '</td>' +
+            '<td><span class="chip blue">' + item.project + '</span></td>' +
+            '<td>' + item.version + '</td>' +
+            '<td>' + item.desc + '</td>' +
+            '<td>' + item.type + '</td>' +
+            '<td>' + item.date + '</td>' +
+            '<td><span class="chip ' + getReleaseChipClass(item.success, 'success') + '">' + item.success + '</span></td>' +
+            '<td><span class="chip ' + getReleaseChipClass(item.monitor, 'monitor') + '">' + item.monitor + '</span></td>' +
+            '<td><div class="table-actions"><button class="btn-xs edit" onclick="editReleaseRecord(' + item.id + ')">编辑</button></div></td>';
+          body.appendChild(tr);
+        });
+      }
+    }
+  }
+
+  function resetReleaseFilters() {
+    const monthEl = document.getElementById('releaseMonthFilter');
+    const projectEl = document.getElementById('releaseProjectFilter');
+    const typeEl = document.getElementById('releaseTypeFilter');
+    if (monthEl) monthEl.value = '2026';
+    if (projectEl) projectEl.value = 'all';
+    if (typeEl) typeEl.value = 'all';
+    renderReleaseView();
+  }
+
+  function resetReleaseEditor() {
+    const editIdEl = document.getElementById('releaseEditId');
+    const businessEl = document.getElementById('releaseFormBusiness');
+    const projectEl = document.getElementById('releaseFormProject');
+    const typeEl = document.getElementById('releaseFormType');
+    const versionEl = document.getElementById('releaseFormVersion');
+    const descEl = document.getElementById('releaseFormDesc');
+    const dateEl = document.getElementById('releaseFormDate');
+    const successEl = document.getElementById('releaseFormSuccess');
+    const monitorEl = document.getElementById('releaseFormMonitor');
+    const modeEl = document.getElementById('releaseEditorMode');
+
+    if (editIdEl) editIdEl.value = '';
+    if (businessEl) businessEl.value = '产品发布';
+    if (projectEl) projectEl.value = 'PointSky';
+    if (typeEl) typeEl.value = '正式版';
+    if (versionEl) versionEl.value = '';
+    if (descEl) descEl.value = '';
+    if (dateEl) dateEl.value = '2026-06-06';
+    if (successEl) successEl.value = '成功';
+    if (monitorEl) monitorEl.value = '正常';
+    if (modeEl) modeEl.value = '当前为新增模式，保存后自动参与筛选联动';
+  }
+
+  function saveReleaseRecord() {
+    const editId = document.getElementById('releaseEditId')?.value || '';
+    const business = document.getElementById('releaseFormBusiness')?.value || '';
+    const project = document.getElementById('releaseFormProject')?.value || '';
+    const version = document.getElementById('releaseFormVersion')?.value.trim() || '';
+    const desc = document.getElementById('releaseFormDesc')?.value.trim() || '';
+    const type = document.getElementById('releaseFormType')?.value || '';
+    const date = document.getElementById('releaseFormDate')?.value || '';
+    const success = document.getElementById('releaseFormSuccess')?.value || '成功';
+    const monitor = document.getElementById('releaseFormMonitor')?.value || '正常';
+
+    if (!project || !version || !desc || !date) {
+      alert('请先填写完整的项目名称、版本号、版本说明和发版日期。');
+      return;
+    }
+
+    const payload = { business, project, version, desc, type, date, success, monitor };
+
+    if (editId) {
+      const idx = releaseAllRecords.findIndex(item => String(item.id) === String(editId));
+      if (idx > -1) {
+        releaseAllRecords[idx] = { ...releaseAllRecords[idx], ...payload };
+        alert('原型演示：发版记录已编辑并重新参与筛选联动。');
+      }
+    } else {
+      const nextId = releaseAllRecords.length ? Math.max(...releaseAllRecords.map(item => item.id)) + 1 : 1;
+      releaseAllRecords.push({ id: nextId, ...payload });
+      alert('原型演示：已手动新增发版记录，并同步进入统计卡、直方图和明细表。');
+    }
+
+    resetReleaseEditor();
+    renderReleaseView();
+  }
+
+  function editReleaseRecord(id) {
+    const item = releaseAllRecords.find(record => record.id === id);
+    if (!item) return;
+    document.getElementById('releaseEditId').value = item.id;
+    document.getElementById('releaseFormBusiness').value = item.business;
+    document.getElementById('releaseFormProject').value = item.project;
+    document.getElementById('releaseFormType').value = item.type;
+    document.getElementById('releaseFormVersion').value = item.version;
+    document.getElementById('releaseFormDesc').value = item.desc;
+    document.getElementById('releaseFormDate').value = item.date;
+    document.getElementById('releaseFormSuccess').value = item.success;
+    document.getElementById('releaseFormMonitor').value = item.monitor;
+    document.getElementById('releaseEditorMode').value = '当前为编辑模式：' + item.version + '，保存后同步刷新筛选结果';
+  }
+
+  resetReleaseEditor();
+  renderReleaseView();
+
+  /* ===== 研发缺陷中心 · 多维度筛选 + 四区块联动 ===== */
+
+  // 全量缺陷明细（模拟数据，摊平数组，来源 = 各项目的 detail 数组合并）
+  const defectAllDetails = [
+    // --- PointSky ---
+    { id:'DEF-20240601', title:'点云数据在隧道场景下漂移严重',          project:'PointSky', module:'导航定位', owner:'张伟', severity:'S1', status:'待验证', created:'2024-06-01', closed:'' },
+    { id:'DEF-20240605', title:'地图瓦片加载偶发白屏（Android 14）',     project:'PointSky', module:'UI界面',   owner:'赵敏', severity:'S2', status:'待验证', created:'2024-06-08', closed:'' },
+    { id:'DEF-20240608', title:'升级包校验失败后回滚逻辑异常',            project:'PointSky', module:'电源管理', owner:'刘洋', severity:'S2', status:'已关闭', created:'2024-06-11', closed:'2024-06-15' },
+    { id:'DEF-20240615', title:'GNSS精度和RMS值不对应',                   project:'PointSky', module:'导航定位', owner:'张伟', severity:'S2', status:'处理中', created:'2024-06-17', closed:'' },
+    { id:'DEF-20240630', title:'卫星星历解析偶发异常',                    project:'PointSky', module:'导航定位', owner:'张伟', severity:'S1', status:'已关闭', created:'2024-06-14', closed:'2024-06-22' },
+    { id:'DEF-20240701', title:'差分数据延迟超5秒告警',                   project:'PointSky', module:'通信模块', owner:'李娜', severity:'S2', status:'待验证', created:'2024-06-20', closed:'' },
+
+    // --- PointNet ---
+    { id:'DEF-20240602', title:'NTRIP账号在弱网环境下频繁掉线',           project:'PointNet', module:'通信模块', owner:'李娜', severity:'S1', status:'处理中', created:'2024-06-03', closed:'' },
+    { id:'DEF-20240620', title:'基准站列表刷新不及时',                    project:'PointNet', module:'通信模块', owner:'李娜', severity:'S2', status:'已关闭', created:'2024-06-12', closed:'2024-06-16' },
+    { id:'DEF-20240622', title:'数据解码异常导致坐标偏移',                project:'PointNet', module:'数据处理', owner:'王强', severity:'S1', status:'待验证', created:'2024-06-14', closed:'' },
+    { id:'DEF-20240705', title:'并发的NTRIP连接数超过上限后假死',         project:'PointNet', module:'通信模块', owner:'李娜', severity:'S2', status:'处理中', created:'2024-06-22', closed:'' },
+    { id:'DEF-20240708', title:'测试工具信号模拟接口超时',                project:'PointNet', module:'测试工具', owner:'王强', severity:'S3', status:'待验证', created:'2024-06-25', closed:'' },
+
+    // --- CGBAS ---
+    { id:'DEF-20240603', title:'导出报告PDF时中文乱码',                   project:'CGBAS', module:'数据处理', owner:'王强', severity:'S2', status:'已关闭', created:'2024-06-05', closed:'2024-06-10' },
+    { id:'DEF-20240612', title:'测试工具模拟数据精度不足',                project:'CGBAS', module:'测试工具', owner:'王强', severity:'S3', status:'待验证', created:'2024-06-15', closed:'' },
+    { id:'DEF-20240625', title:'后台任务队列堆积导致延迟',                project:'CGBAS', module:'数据处理', owner:'张伟', severity:'S2', status:'处理中', created:'2024-06-18', closed:'' },
+    { id:'DEF-20240712', title:'数据导入模板校验规则不生效',              project:'CGBAS', module:'UI界面',   owner:'陈杰', severity:'S3', status:'已关闭', created:'2024-06-20', closed:'2024-06-28' },
+
+    // --- 运营平台 ---
+    { id:'DEF-20240607', title:'后台服务内存泄漏（连续运行72h）',         project:'运营平台', module:'数据处理', owner:'张伟', severity:'S1', status:'处理中', created:'2024-06-10', closed:'' },
+    { id:'DEF-20240610', title:'Web端批量导入任务无进度提示',             project:'运营平台', module:'UI界面',   owner:'陈杰', severity:'S3', status:'已关闭', created:'2024-06-13', closed:'2024-06-18' },
+    { id:'DEF-20240628', title:'用户权限同步延迟超5分钟',                 project:'运营平台', module:'通信模块', owner:'赵敏', severity:'S2', status:'待验证', created:'2024-06-20', closed:'' },
+    { id:'DEF-20240715', title:'运营平台登录页偶尔502',                   project:'运营平台', module:'UI界面',   owner:'赵敏', severity:'S1', status:'已关闭', created:'2024-06-19', closed:'2024-06-24' },
+    { id:'DEF-20240718', title:'大数据量导出OOM',                         project:'运营平台', module:'数据处理', owner:'陈杰', severity:'S2', status:'待验证', created:'2024-06-23', closed:'' },
+  ];
+
+  // ========== 辅助函数 ==========
+
+  // 计算两个日期的天数差
+  function daysBetween(d1, d2) {
+    if (!d1 || !d2) return 0;
+    const a = new Date(d1), b = new Date(d2);
+    return Math.round((b - a) / (1000 * 60 * 60 * 24));
+  }
+
+  // 从筛选条件得到的过滤函数
+  function getFilteredDefects() {
+    const project = document.getElementById('defectProjectFilter')?.value || 'all';
+    const severity = document.getElementById('defectSeverityFilter')?.value || 'all';
+    const status = document.getElementById('defectStatusFilter')?.value || 'all';
+    const createdFrom = document.getElementById('defectCreatedFrom')?.value || '';
+    const createdTo = document.getElementById('defectCreatedTo')?.value || '';
+    const closedFrom = document.getElementById('defectClosedFrom')?.value || '';
+    const closedTo = document.getElementById('defectClosedTo')?.value || '';
+
+    return defectAllDetails.filter(d => {
+      if (project !== 'all' && d.project !== project) return false;
+      if (severity !== 'all' && d.severity !== severity) return false;
+      if (status !== 'all' && d.status !== status) return false;
+      if (createdFrom && d.created < createdFrom) return false;
+      if (createdTo && d.created > createdTo) return false;
+      if (closedFrom && (d.closed === '' || d.closed < closedFrom)) return false;
+      if (closedTo && (d.closed === '' || d.closed > closedTo)) return false;
+      return true;
+    });
+  }
+
+  // ========== 区块渲染 ==========
+
+  // ---- 区块二：竖向直方图 ----
+  function renderDefectHistogram(filtered) {
+    const canvas = document.getElementById('defectHistogram');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const padL = 60, padR = 30, padT = 30, padB = 60;
+    const chartW = W - padL - padR, chartH = H - padT - padB;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // 统计模块分布
+    const modMap = {};
+    filtered.forEach(d => { modMap[d.module] = (modMap[d.module] || 0) + 1; });
+    const modules = Object.entries(modMap)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count);
+
+    if (modules.length === 0) {
+      ctx.fillStyle = '#999'; ctx.font = '14px Microsoft YaHei';
+      ctx.textAlign = 'center';
+      ctx.fillText('暂无数据', W/2, H/2);
+      // 同时更新结论
+      document.getElementById('defectModuleConclusionList').innerHTML = '<li>当前筛选条件下无缺陷数据</li>';
+      return;
+    }
+
+    const maxCount = Math.max(...modules.map(m => m.count), 1);
+    const barW = Math.min(60, chartW / modules.length * 0.6);
+    const gap = (chartW - barW * modules.length) / (modules.length + 1);
+
+    // 坐标轴
+    ctx.strokeStyle = '#ccc'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + chartH);
+    ctx.lineTo(padL + chartW, padT + chartH);
+    ctx.stroke();
+
+    // Y轴刻度
+    ctx.fillStyle = '#888'; ctx.font = '11px Microsoft YaHei'; ctx.textAlign = 'right';
+    for (let i = 0; i <= 5; i++) {
+      const y = padT + chartH * (1 - i/5);
+      const val = Math.round(maxCount * i / 5);
+      ctx.fillText(val, padL - 6, y + 4);
+      if (i > 0) {
+        ctx.strokeStyle = '#eee';
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + chartW, y);
+        ctx.stroke();
+      }
+    }
+
+    // 柱状图
+    const colors = ['#3d6fa6','#1f9d65','#f0a43a','#da4f49','#7a5af8','#00bcd4','#e91e63'];
+    modules.forEach((m, i) => {
+      const x = padL + gap + i * (barW + gap);
+      const barH = (m.count / maxCount) * chartH;
+      const y = padT + chartH - barH;
+
+      const grad = ctx.createLinearGradient(x, y, x, y + barH);
+      grad.addColorStop(0, colors[i % colors.length]);
+      grad.addColorStop(1, colors[i % colors.length] + 'cc');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(x, y, barW, barH, [4, 4, 0, 0]);
+      ctx.fill();
+
+      // 数值标签
+      ctx.fillStyle = '#333'; ctx.font = 'bold 12px Microsoft YaHei'; ctx.textAlign = 'center';
+      ctx.fillText(m.count, x + barW/2, y - 6);
+
+      // X轴标签
+      ctx.save();
+      ctx.translate(x + barW/2, padT + chartH + 8);
+      ctx.rotate(-0.3);
+      ctx.fillStyle = '#555'; ctx.font = '11px Microsoft YaHei'; ctx.textAlign = 'right';
+      ctx.fillText(m.name, 0, 10);
+      ctx.restore();
+    });
+
+    // Y轴标题
+    ctx.save();
+    ctx.translate(16, padT + chartH/2);
+    ctx.rotate(-Math.PI/2);
+    ctx.fillStyle = '#666'; ctx.font = '12px Microsoft YaHei'; ctx.textAlign = 'center';
+    ctx.fillText('缺陷数量', 0, 0);
+    ctx.restore();
+
+    // X轴标题
+    ctx.fillStyle = '#666'; ctx.font = '12px Microsoft YaHei'; ctx.textAlign = 'center';
+    ctx.fillText('所属模块', padL + chartW/2, H - 8);
+
+    // 模块关注结论
+    const topMod = modules[0];
+    const topModPct = filtered.length > 0 ? ((topMod.count / filtered.length) * 100).toFixed(0) : 0;
+    const list = document.getElementById('defectModuleConclusionList');
+    list.innerHTML =
+      '<li><strong>' + topMod.name + '</strong> 缺陷最多，占全部缺陷的 <strong>' + topModPct + '%</strong>（' + topMod.count + '/' + filtered.length + '），建议重点优化该模块质量。</li>' +
+      (modules[1] ? '<li><strong>' + modules[1].name + '</strong> 次之（' + modules[1].count + '个），需关注是否存在共性问题。</li>' : '') +
+      '<li>建议将高频模块纳入下个 Sprint 的代码评审和测试用例覆盖重点。</li>';
+  }
+
+  // ---- 主渲染函数 ----
+  function renderDefectAiAnalysis(filtered, owners) {
+    const summary = document.getElementById('defectAiSummary');
+    const advice = document.getElementById('defectAiAdvice');
+    if (!summary || !advice) return;
+    if (!filtered.length) {
+      summary.textContent = '当前筛选条件下暂无研发缺陷数据，AI 无法生成缺陷质量判断。';
+      advice.innerHTML = '<li>建议放宽项目或时间范围后重新分析。</li>';
+      return;
+    }
+    const closed = filtered.filter(d => d.status === '已关闭').length;
+    const severeOpen = filtered.filter(d => d.severity === 'S1' && d.status !== '已关闭').length;
+    const moduleMap = {};
+    filtered.forEach(d => { moduleMap[d.module] = (moduleMap[d.module] || 0) + 1; });
+    const topModule = Object.entries(moduleMap).sort((a, b) => b[1] - a[1])[0];
+    const topOwner = owners[0];
+    summary.textContent = 'AI 判断：当前筛选结果共 ' + filtered.length + ' 条缺陷，已关闭 ' + closed + ' 条；' + topModule[0] + ' 是缺陷最集中的模块，严重未关闭缺陷 ' + severeOpen + ' 条，当前负责人压力主要集中在 ' + (topOwner ? topOwner.name : '—') + '。';
+    advice.innerHTML =
+      '<li>优先对 <strong>' + topModule[0] + '</strong> 模块做专项回归与代码评审。</li>' +
+      '<li>对严重未关闭缺陷建议单独拉清单，纳入周会闭环跟踪。</li>' +
+      '<li>可将该 AI 结果直接引用到月报研发缺陷章节。</li>';
+  }
+
+  function renderDefectView() {
+    const filtered = getFilteredDefects();
+    const total = filtered.length;
+
+    // —— 区块一：缺陷概览指标卡 ——
+    const closed = filtered.filter(d => d.status === '已关闭');
+    const severeOpen = filtered.filter(d => d.severity === 'S1' && d.status !== '已关闭');
+    const avgDays = closed.length > 0
+      ? (closed.reduce((sum, d) => sum + daysBetween(d.created, d.closed), 0) / closed.length).toFixed(1)
+      : 0;
+
+    const projectSel = document.getElementById('defectProjectFilter')?.value || 'all';
+    const projectLabel = projectSel === 'all' ? '全部项目' : projectSel;
+
+    setText('dNew', total);
+    setText('dClosed', closed.length);
+    setText('dSevere', severeOpen.length);
+    setText('dAvgDays', total > 0 ? avgDays : '—');
+
+    setText('dNewTrend', '项目：' + projectLabel);
+    setText('dClosedTrend', closed.length >= total * 0.5 ? '关闭率 ' + (total > 0 ? ((closed.length/total)*100).toFixed(0) : 0) + '%' : '需关注关闭率');
+    setText('dSevereTrend', severeOpen.length <= 2 ? '低风险' : '需重点关注');
+    setText('dAvgDaysTrend', !isNaN(avgDays) && avgDays <= 6 ? '效率较好' : (total > 0 ? '需优化流程' : '—'));
+
+    // —— 区块二：竖向直方图 + 模块结论 ——
+    const filterEl = document.getElementById('defectProjectFilter');
+    const projKey = filterEl ? filterEl.value : 'all';
+    const projName = projKey === 'all' ? '全部' : projKey;
+    document.getElementById('defectModuleSubtitle').textContent =
+      '当前展示【' + projName + '】项目的缺陷模块分布，横轴=所属模块，纵轴=缺陷数量。筛选结果共 ' + total + ' 条。';
+    renderDefectHistogram(filtered);
+
+    // —— 区块三：负责人分布 ——
+    const ownerMap = {};
+    filtered.forEach(d => {
+      if (!ownerMap[d.owner]) ownerMap[d.owner] = { count: 0, severe: 0 };
+      ownerMap[d.owner].count++;
+      if (d.severity === 'S1' && d.status !== '已关闭') ownerMap[d.owner].severe++;
+    });
+    const owners = Object.entries(ownerMap)
+      .map(([name, data]) => ({ name, ...data }))
+      .sort((a, b) => b.count - a.count);
+
+    const ownerBody = document.getElementById('defectOwnerBody');
+    if (ownerBody) {
+      ownerBody.innerHTML = '';
+      if (owners.length === 0) {
+        ownerBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#999;padding:20px;">暂无符合条件的负责人数据</td></tr>';
+      } else {
+        owners.forEach(o => {
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td>' + o.name + '</td>' +
+            '<td>' + o.count + '</td>' +
+            '<td><span class="badge ' + (o.severe >= 2 ? 'badge-red' : 'badge-green') + '">' + o.severe + '</span></td>' +
+            '<td><div class="mini-bar"><div class="mini-fill" style="width:' + Math.min(100, o.count*10) + '%"></div></div></td>';
+          ownerBody.appendChild(tr);
+        });
+      }
+    }
+
+    renderDefectAiAnalysis(filtered, owners);
+
+    // —— 区块四：缺陷明细 ——
+    const detailBody = document.getElementById('defectDetailBody');
+    if (detailBody) {
+      detailBody.innerHTML = '';
+      if (filtered.length === 0) {
+        detailBody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#999;padding:20px;">暂无符合条件的缺陷明细数据</td></tr>';
+      } else {
+        filtered.forEach(d => {
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td>' + d.id + '</td>' +
+            '<td>' + d.title + '</td>' +
+            '<td><span class="badge badge-blue">' + d.project + '</span></td>' +
+            '<td>' + d.module + '</td>' +
+            '<td>' + d.owner + '</td>' +
+            '<td><span class="badge ' + (d.severity==='S1'?'badge-red':d.severity==='S2'?'badge-orange':'badge-green') + '">' + d.severity + '</span></td>' +
+            '<td><span class="badge ' + (d.status==='已关闭'?'badge-green':d.status==='处理中'?'badge-orange':'badge-blue') + '">' + d.status + '</span></td>' +
+            '<td>' + d.created + '</td>' +
+            '<td>' + (d.closed || '—') + '</td>' +
+            '<td>PingCode</td>';
+          detailBody.appendChild(tr);
+        });
+      }
+    }
+  }
+
+  // ---- 重置筛选 ----
+  function resetDefectFilters() {
+    const ids = ['defectProjectFilter', 'defectSeverityFilter', 'defectStatusFilter',
+                 'defectCreatedFrom', 'defectCreatedTo', 'defectClosedFrom', 'defectClosedTo'];
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        if (el.tagName === 'SELECT') el.value = 'all';
+        else el.value = '';
+      }
+    });
+    renderDefectView();
+  }
+
+  // 辅助：安全设置文本
+  function setText(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  }
+
+  // 初始化
+  renderDefectView();
+
+
+  /* ===== 市场问题中心 · PingCode工单筛选联动 + 图表 + AI质量分析 ===== */
+  const marketToday = '2026-06-06';
+  const marketAllTickets = [
+    { title: '坐标结果与现场复测偏差超阈值', desc: '客户在高遮挡环境下连续复测，发现解算结果波动较大。', product: 'PointX测绘终端', type: '缺陷反馈', severity: 'S1', project: 'PointSky', foundVersion: 'PS-2.4.0', issueType: '数据准确性', creator: '赵敏', owner: '张伟', expected: '2026-06-10', closed: '', created: '2026-06-02' },
+    { title: '差分服务弱网场景频繁掉线', desc: '海外现场使用蜂窝网络接入时，差分连接每 5-8 分钟断开一次。', product: 'PointX差分服务', type: '缺陷反馈', severity: 'S1', project: 'PointNet', foundVersion: 'PN-1.9.0', issueType: '稳定性', creator: '李娜', owner: '王强', expected: '2026-06-09', closed: '', created: '2026-06-03' },
+    { title: '发版后权限同步延迟', desc: '客户新增角色后需等待较长时间才生效，影响现场使用。', product: 'PointX运营平台', type: '缺陷反馈', severity: 'S2', project: '运营平台', foundVersion: 'YY-4.1.0', issueType: '权限控制', creator: '陈杰', owner: '赵敏', expected: '2026-06-08', closed: '2026-06-07', created: '2026-06-01' },
+    { title: '基础图层切换体验待优化', desc: '客户建议增加夜间模式下的底图配色和显隐记忆能力。', product: 'PointX测绘终端', type: '功能建议', severity: 'S3', project: 'PointSky', foundVersion: 'PS-2.4.0', issueType: '交互体验', creator: '王芳', owner: '刘洋', expected: '2026-06-20', closed: '', created: '2026-06-04' },
+    { title: '批量导出报告超时', desc: '批量导出 200 条报告时页面长时间无响应，客户无法判断进度。', product: 'CGBAS平台', type: '缺陷反馈', severity: 'S2', project: 'CGBAS', foundVersion: 'CG-3.2.0', issueType: '性能效率', creator: '周峰', owner: '陈杰', expected: '2026-06-12', closed: '', created: '2026-06-05' },
+    { title: '日志包上传方式需要指导', desc: '实施人员无法快速定位日志上传入口，请求补充操作说明。', product: 'PointX差分服务', type: '实施支持', severity: 'S3', project: 'PointNet', foundVersion: 'PN-1.9.0', issueType: '使用支持', creator: '李娜', owner: '刘洋', expected: '2026-06-06', closed: '2026-06-05', created: '2026-06-04' },
+    { title: '升级后任务单据偶发重复提交', desc: '客户在升级版本后提交工单时出现重复写入记录。', product: 'PointX运营平台', type: '缺陷反馈', severity: 'S1', project: '运营平台', foundVersion: 'YY-4.1.0', issueType: '稳定性', creator: '陈杰', owner: '张伟', expected: '2026-06-11', closed: '', created: '2026-06-06' },
+    { title: '工单统计口径希望区分项目维度', desc: '销售团队建议在市场问题页按所属项目进行统计透视。', product: 'CGBAS平台', type: '功能建议', severity: 'S2', project: 'CGBAS', foundVersion: 'CG-3.2.0', issueType: '统计分析', creator: '周峰', owner: '王强', expected: '2026-06-18', closed: '', created: '2026-06-02' },
+    { title: '终端连接蓝牙后偶发闪退', desc: '客户在 Android 14 设备上连接外设后应用闪退。', product: 'PointX测绘终端', type: '缺陷反馈', severity: 'S2', project: 'PointSky', foundVersion: 'PS-2.3.9', issueType: '兼容性', creator: '赵敏', owner: '陈杰', expected: '2026-06-13', closed: '2026-06-12', created: '2026-05-29' },
+    { title: '工单附件上传速度偏慢', desc: '海外客户上传 30MB 日志压缩包耗时明显偏高。', product: 'PointX差分服务', type: '缺陷反馈', severity: 'S2', project: 'PointNet', foundVersion: 'PN-1.8.8', issueType: '性能效率', creator: '李娜', owner: '赵敏', expected: '2026-06-15', closed: '', created: '2026-05-30' },
+    { title: '监控看板需要补充关闭时间字段', desc: '市场团队希望在导出清单中直接查看问题关闭时间。', product: 'PointX运营平台', type: '功能建议', severity: 'S3', project: '运营平台', foundVersion: 'YY-4.0.8', issueType: '统计分析', creator: '陈杰', owner: '刘洋', expected: '2026-06-17', closed: '', created: '2026-06-03' },
+    { title: '批量任务导入模板字段解释不清晰', desc: '实施侧对模板字段含义理解不一致，造成录入返工。', product: 'CGBAS平台', type: '实施支持', severity: 'S3', project: 'CGBAS', foundVersion: 'CG-3.1.9', issueType: '使用支持', creator: '周峰', owner: '王强', expected: '2026-06-07', closed: '2026-06-06', created: '2026-05-28' }
+  ];
+
+  function marketDateInRange(dateValue, from, to) {
+    if (!dateValue && (from || to)) return false;
+    if (from && dateValue < from) return false;
+    if (to && dateValue > to) return false;
+    return true;
+  }
+
+  function getFilteredMarketTickets() {
+    const createdFrom = document.getElementById('marketCreatedFrom')?.value || '';
+    const createdTo = document.getElementById('marketCreatedTo')?.value || '';
+    const severity = document.getElementById('marketSeverityFilter')?.value || 'all';
+    const closedFrom = document.getElementById('marketClosedFrom')?.value || '';
+    const closedTo = document.getElementById('marketClosedTo')?.value || '';
+    const type = document.getElementById('marketTypeFilter')?.value || 'all';
+    const project = document.getElementById('marketProjectFilter')?.value || 'all';
+
+    return marketAllTickets.filter(item => {
+      if (!marketDateInRange(item.created, createdFrom, createdTo)) return false;
+      if (severity !== 'all' && item.severity !== severity) return false;
+      if (!marketDateInRange(item.closed, closedFrom, closedTo)) return false;
+      if (type !== 'all' && item.type !== type) return false;
+      if (project !== 'all' && item.project !== project) return false;
+      return true;
+    }).sort((a, b) => b.created.localeCompare(a.created));
+  }
+
+  function getMarketSeverityClass(value) {
+    if (value === 'S1') return 'red';
+    if (value === 'S2') return 'orange';
+    return 'green';
+  }
+
+  function renderMarketTypeChart(records) {
+    const chart = document.getElementById('marketTypeChart');
+    const list = document.getElementById('marketTypeConclusionList');
+    if (!chart || !list) return;
+
+    const typeMap = {};
+    records.forEach(item => { typeMap[item.issueType] = (typeMap[item.issueType] || 0) + 1; });
+    const rows = Object.entries(typeMap).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
+
+    chart.innerHTML = '';
+    list.innerHTML = '';
+
+    if (!rows.length) {
+      chart.innerHTML = '<div class="empty-state" style="padding:20px 0;">暂无符合条件的问题类型数据</div>';
+      list.innerHTML = '<li>当前筛选条件下暂无可分析的类型分布。</li>';
+      return;
+    }
+
+    const maxCount = Math.max(...rows.map(item => item.count), 1);
+    rows.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'bar-row';
+      row.innerHTML = '<span>' + item.name + '</span><div class="bar-track"><div class="bar-fill" style="width:' + (item.count / maxCount * 100).toFixed(0) + '%"></div></div><strong>' + item.count + '</strong>';
+      chart.appendChild(row);
+    });
+
+    const top = rows[0];
+    const suggestion = records.filter(item => item.type === '功能建议').length;
+    list.innerHTML =
+      '<li><strong>' + top.name + '</strong> 是当前最主要的问题类型，共 <strong>' + top.count + '</strong> 条，建议优先梳理其共性根因。</li>' +
+      '<li>当前筛选结果中功能建议类工单 <strong>' + suggestion + '</strong> 条，可评估纳入后续版本规划。</li>' +
+      '<li>类型分布图与创建时间、严重性、关闭时间、类型、所属项目名称筛选实时联动。</li>';
+  }
+
+  function renderMarketHistogram(records) {
+    const canvas = document.getElementById('marketHistogram');
+    const list = document.getElementById('marketProjectConclusionList');
+    if (!canvas || !list) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const padL = 60, padR = 30, padT = 30, padB = 60;
+    const chartW = W - padL - padR, chartH = H - padT - padB;
+    ctx.clearRect(0, 0, W, H);
+
+    const projectMap = {};
+    records.forEach(item => { projectMap[item.project] = (projectMap[item.project] || 0) + 1; });
+    const bars = Object.entries(projectMap).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
+
+    if (!bars.length) {
+      ctx.fillStyle = '#999';
+      ctx.font = '14px Microsoft YaHei';
+      ctx.textAlign = 'center';
+      ctx.fillText('暂无市场问题数据', W / 2, H / 2);
+      list.innerHTML = '<li>当前筛选条件下暂无工单数据，无法生成项目分布判断。</li>';
+      return;
+    }
+
+    const maxCount = Math.max(...bars.map(item => item.count), 1);
+    const barW = Math.min(70, chartW / bars.length * 0.58);
+    const gap = (chartW - barW * bars.length) / (bars.length + 1);
+
+    ctx.strokeStyle = '#ccc';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + chartH);
+    ctx.lineTo(padL + chartW, padT + chartH);
+    ctx.stroke();
+
+    ctx.fillStyle = '#888';
+    ctx.font = '11px Microsoft YaHei';
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 5; i++) {
+      const y = padT + chartH * (1 - i / 5);
+      const val = Math.round(maxCount * i / 5);
+      ctx.fillText(val, padL - 6, y + 4);
+      if (i > 0) {
+        ctx.strokeStyle = '#eee';
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + chartW, y);
+        ctx.stroke();
+      }
+    }
+
+    const colors = ['#1f4e79', '#1f9d65', '#f0a43a', '#7a5af8', '#00bcd4'];
+    bars.forEach((bar, index) => {
+      const x = padL + gap + index * (barW + gap);
+      const barH = (bar.count / maxCount) * chartH;
+      const y = padT + chartH - barH;
+      const grad = ctx.createLinearGradient(x, y, x, y + barH);
+      grad.addColorStop(0, colors[index % colors.length]);
+      grad.addColorStop(1, colors[index % colors.length] + 'cc');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(x, y, barW, barH, [4, 4, 0, 0]);
+      ctx.fill();
+      ctx.fillStyle = '#333';
+      ctx.font = 'bold 12px Microsoft YaHei';
+      ctx.textAlign = 'center';
+      ctx.fillText(bar.count, x + barW / 2, y - 6);
+      ctx.save();
+      ctx.translate(x + barW / 2, padT + chartH + 8);
+      ctx.rotate(-0.25);
+      ctx.fillStyle = '#555';
+      ctx.font = '11px Microsoft YaHei';
+      ctx.textAlign = 'right';
+      ctx.fillText(bar.name, 0, 10);
+      ctx.restore();
+    });
+
+    ctx.save();
+    ctx.translate(16, padT + chartH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = '#666';
+    ctx.font = '12px Microsoft YaHei';
+    ctx.textAlign = 'center';
+    ctx.fillText('工单数量', 0, 0);
+    ctx.restore();
+
+    ctx.fillStyle = '#666';
+    ctx.font = '12px Microsoft YaHei';
+    ctx.textAlign = 'center';
+    ctx.fillText('所属项目名称', padL + chartW / 2, H - 8);
+
+    const top = bars[0];
+    const unresolved = records.filter(item => !item.closed).length;
+    list.innerHTML =
+      '<li><strong>' + top.name + '</strong> 当前问题数最多（' + top.count + ' 条），建议作为质量专项跟踪项目。</li>' +
+      '<li>当前筛选结果中未关闭工单 <strong>' + unresolved + '</strong> 条，需与项目责任人同步闭环计划。</li>' +
+      '<li>直方图可直接用于月报中的市场问题项目分布页。</li>';
+  }
+
+  function renderMarketAiAnalysis(records) {
+    const summary = document.getElementById('marketAiSummary');
+    const advice = document.getElementById('marketAiAdvice');
+    if (!summary || !advice) return;
+
+    if (!records.length) {
+      summary.textContent = '当前筛选条件下暂无市场问题数据，AI 无法生成有效质量判断。';
+      advice.innerHTML = '<li>建议放宽筛选条件后重新分析。</li>';
+      return;
+    }
+
+    const closedCount = records.filter(item => item.closed).length;
+    const closeRate = Math.round(closedCount / records.length * 100);
+    const overdueOpen = records.filter(item => !item.closed && item.expected < marketToday).length;
+    const highOpen = records.filter(item => item.severity === 'S1' && !item.closed).length;
+
+    const projectMap = {};
+    records.forEach(item => { projectMap[item.project] = (projectMap[item.project] || 0) + 1; });
+    const topProject = Object.entries(projectMap).sort((a, b) => b[1] - a[1])[0];
+
+    const issueTypeMap = {};
+    records.forEach(item => { issueTypeMap[item.issueType] = (issueTypeMap[item.issueType] || 0) + 1; });
+    const topIssueType = Object.entries(issueTypeMap).sort((a, b) => b[1] - a[1])[0];
+
+    summary.textContent = 'AI 判断：当前筛选结果共 ' + records.length + ' 条市场问题，关闭率约 ' + closeRate + '%；' + topProject[0] + ' 的问题数量最高，' + topIssueType[0] + ' 是最集中的问题类型，说明该项目在对应场景下存在持续质量波动。';
+    advice.innerHTML =
+      '<li>优先跟进 <strong>' + topProject[0] + '</strong> 项目中的 ' + topIssueType[0] + ' 问题，先做共性根因归纳。</li>' +
+      '<li>当前高严重性未闭环工单 <strong>' + highOpen + '</strong> 条，建议纳入周会专项追踪。</li>' +
+      '<li>当前已超期未关闭工单 <strong>' + overdueOpen + '</strong> 条，建议补齐责任人与承诺关闭时间。</li>' +
+      '<li>可将该 AI 摘要直接作为月报“市场问题质量分析”初稿输入。</li>';
+  }
+
+  function renderMarketView() {
+    const records = getFilteredMarketTickets();
+    const total = records.length;
+    const newCount = records.filter(item => item.created.startsWith('2026-06')).length;
+    const closedCount = records.filter(item => item.closed).length;
+    const highOpen = records.filter(item => item.severity === 'S1' && !item.closed).length;
+    const overdueOpen = records.filter(item => !item.closed && item.expected < marketToday).length;
+    const selectedProject = document.getElementById('marketProjectFilter')?.value || 'all';
+    const projectLabel = selectedProject === 'all' ? '全部项目' : selectedProject;
+
+    setText('marketTotal', total);
+    setText('marketNew', newCount);
+    setText('marketClosed', closedCount);
+    setText('marketHighOpen', highOpen);
+    setText('marketTotalTrend', projectLabel + ' 当前筛选结果');
+    setText('marketNewTrend', newCount ? '2026年6月新增 ' + newCount + ' 条' : '当前无本月新增');
+    setText('marketClosedTrend', total ? '关闭率 ' + Math.round(closedCount / total * 100) + '%' : '暂无数据');
+    setText('marketHighOpenTrend', overdueOpen ? '超期未闭环 ' + overdueOpen + ' 条' : '当前未见超期未闭环');
+
+    const typeSubtitle = document.getElementById('marketTypeSubtitle');
+    if (typeSubtitle) typeSubtitle.textContent = '当前展示【' + projectLabel + '】范围内的问题类型分布图，筛选结果共 ' + total + ' 条。';
+    const histogramSubtitle = document.getElementById('marketHistogramSubtitle');
+    if (histogramSubtitle) histogramSubtitle.textContent = '横轴 = 所属项目名称，纵轴 = 工单数量；当前筛选结果共 ' + total + ' 条，可直接识别问题高发项目。';
+
+    renderMarketTypeChart(records);
+    renderMarketHistogram(records);
+    renderMarketAiAnalysis(records);
+
+    const body = document.getElementById('marketDetailBody');
+    if (body) {
+      body.innerHTML = '';
+      if (!records.length) {
+        body.innerHTML = '<tr><td colspan="12" class="empty-state">暂无符合条件的市场问题数据</td></tr>';
+      } else {
+        records.forEach(item => {
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td>' + item.title + '</td>' +
+            '<td>' + item.desc + '</td>' +
+            '<td>' + item.product + '</td>' +
+            '<td><span class="chip blue">' + item.type + '</span></td>' +
+            '<td><span class="chip ' + getMarketSeverityClass(item.severity) + '">' + item.severity + '</span></td>' +
+            '<td><span class="chip blue">' + item.project + '</span></td>' +
+            '<td>' + item.foundVersion + '</td>' +
+            '<td>' + item.issueType + '</td>' +
+            '<td>' + item.creator + '</td>' +
+            '<td>' + item.owner + '</td>' +
+            '<td>' + item.expected + '</td>' +
+            '<td>' + (item.closed || '—') + '</td>';
+          body.appendChild(tr);
+        });
+      }
+    }
+  }
+
+  function resetMarketFilters() {
+    const selectDefaults = {
+      marketSeverityFilter: 'all',
+      marketTypeFilter: 'all',
+      marketProjectFilter: 'all'
+    };
+    Object.keys(selectDefaults).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = selectDefaults[id];
+    });
+    ['marketCreatedFrom', 'marketCreatedTo', 'marketClosedFrom', 'marketClosedTo'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    renderMarketView();
+  }
+
+  renderMarketView();
+
+
+  /* ===== 市场线下反馈问题 · 手工录入筛选联动 + 图表 + AI月度分析 ===== */
+  const offlineToday = '2026-06-06';
+  const offlineMonthPrefix = '2026-06';
+  const offlineMarketRecords = [
+    { no: 1, deviceSn: 'PXA23060118', controllerSn: 'CTR23060118', date: '2026-06-01', reporter: '张雷', regionProduct: '华东→测绘', product: '测绘', project: 'PointSky', desc: '现场遮挡环境下固定解失败，需要重复搜星后恢复。', rootCause: '弱网与遮挡叠加导致初始化状态不稳定。', domain: '定位稳定性', progress: '处理中', detail: '已安排算法与现场支持联合复测，跟踪 6 月补丁包。', remark: '截图已由现场微信群补充' },
+    { no: 2, deviceSn: 'PXA23060125', controllerSn: 'CTR23060125', date: '2026-06-02', reporter: '王敏', regionProduct: '华南→农业', product: '农业', project: 'PointNet', desc: '差分服务在运营商网络切换时易掉线。', rootCause: '心跳重连策略对网络抖动适配不足。', domain: '网络连接', progress: '处理中', detail: '平台侧已抓取日志，计划先下发重连参数优化。', remark: '附网络切换抓包截图' },
+    { no: 3, deviceSn: 'CG23060207', controllerSn: 'CGC23060207', date: '2026-06-03', reporter: '刘畅', regionProduct: '西南→无人船', product: '无人船', project: 'CGBAS', desc: '批量导出报表时等待时间过长，客户误以为系统卡死。', rootCause: '导出任务未做异步化，前端缺少进度反馈。', domain: '性能效率', progress: '待排查', detail: '已转研发排查导出线程和数据库查询耗时。', remark: '待补服务器监控截图' },
+    { no: 4, deviceSn: 'OPS23060303', controllerSn: 'OPC23060303', date: '2026-06-03', reporter: '赵雪', regionProduct: '华北→测绘', product: '测绘', project: '运营平台', desc: '角色新增后权限同步较慢，现场需要手工刷新多次。', rootCause: '权限缓存失效机制触发不及时。', domain: '权限控制', progress: '已解决', detail: '已在 4.1.2 版本修复并现场验证通过。', remark: '修复前后截图已归档' },
+    { no: 5, deviceSn: 'PXA23060411', controllerSn: 'CTR23060411', date: '2026-06-04', reporter: '陈思', regionProduct: '华东→测绘', product: '测绘', project: 'PointSky', desc: '底图夜间模式下文字对比度偏低，影响现场查看。', rootCause: '夜间主题下标注样式未做专项适配。', domain: '交互体验', progress: '需持续观察', detail: '已给出优化方案，等待下个版本一起验证。', remark: '附现场拍照截图' },
+    { no: 6, deviceSn: 'PNT23060418', controllerSn: 'PNC23060418', date: '2026-06-04', reporter: '李薇', regionProduct: '海外→农业', product: '农业', project: 'PointNet', desc: '账号切换后历史任务偶发不刷新。', rootCause: '会话上下文未完全清理，导致缓存数据残留。', domain: '数据一致性', progress: '处理中', detail: '前端已补日志，等待复现场景后合并修复。', remark: '待补复现视频截图' },
+    { no: 7, deviceSn: 'CG23060509', controllerSn: 'CGC23060509', date: '2026-06-05', reporter: '周航', regionProduct: '华中→无人船', product: '无人船', project: 'CGBAS', desc: '任务查询条件较多时接口返回明显变慢。', rootCause: '复合查询未命中索引，接口分页策略需要优化。', domain: '性能效率', progress: '处理中', detail: '数据库执行计划已导出，研发正在优化索引。', remark: '附慢 SQL 截图' },
+    { no: 8, deviceSn: 'OPS23060516', controllerSn: 'OPC23060516', date: '2026-06-05', reporter: '高原', regionProduct: '华南→农业', product: '农业', project: '运营平台', desc: '审批流异常回退后状态展示不一致。', rootCause: '状态机分支未覆盖回退补偿逻辑。', domain: '流程状态', progress: '待排查', detail: '产品与研发已对齐状态流转图，等待补充分支验证。', remark: '附审批流截图' },
+    { no: 9, deviceSn: 'PXA23060521', controllerSn: 'CTR23060521', date: '2026-06-06', reporter: '孙悦', regionProduct: '华北→测绘', product: '测绘', project: 'PointSky', desc: '长时间采集后偶发轨迹漂移，客户要求一并排查。', rootCause: '惯导补偿参数在边界场景下波动偏大。', domain: '定位稳定性', progress: '需持续观察', detail: '已安排连续两天外场采集验证，先观测漂移趋势。', remark: '附轨迹偏移对比截图' }
+  ];
+
+  function offlineDateInRange(value, from, to) {
+    if (!from && !to) return true;
+    if (!value) return false;
+    if (from && value < from) return false;
+    if (to && value > to) return false;
+    return true;
+  }
+
+  function getFilteredOfflineMarketRecords() {
+    const from = document.getElementById('offlineDateFrom')?.value || '';
+    const to = document.getElementById('offlineDateTo')?.value || '';
+    const progress = document.getElementById('offlineProgressFilter')?.value || 'all';
+    const product = document.getElementById('offlineProductFilter')?.value || 'all';
+    const project = document.getElementById('offlineProjectFilter')?.value || 'all';
+
+    return offlineMarketRecords.filter(item => {
+      if (!offlineDateInRange(item.date, from, to)) return false;
+      if (progress !== 'all' && item.progress !== progress) return false;
+      if (product !== 'all' && item.product !== product) return false;
+      if (project !== 'all' && item.project !== project) return false;
+      return true;
+    });
+  }
+
+  function renderOfflineDomainChart(records) {
+    const chart = document.getElementById('offlineDomainChart');
+    const list = document.getElementById('offlineDomainConclusionList');
+    if (!chart || !list) return;
+
+    const domainMap = {};
+    records.forEach(item => { domainMap[item.domain] = (domainMap[item.domain] || 0) + 1; });
+    const entries = Object.entries(domainMap).sort((a, b) => b[1] - a[1]);
+
+    if (!entries.length) {
+      chart.innerHTML = '<div class="empty-state">当前筛选条件下暂无问题领域数据</div>';
+      list.innerHTML = '<li>暂无可分析的问题领域结论。</li>';
+      return;
+    }
+
+    const max = Math.max(...entries.map(item => item[1]));
+    chart.innerHTML = entries.map(([label, value]) => {
+      const width = Math.max(16, Math.round(value / max * 100));
+      return '<div class="bar-row"><span>' + label + '</span><div class="bar-track"><div class="bar-fill" style="width:' + width + '%"></div></div><strong>' + value + '</strong></div>';
+    }).join('');
+
+    const [topLabel, topValue] = entries[0];
+    const resolved = records.filter(item => item.progress === '已解决').length;
+    list.innerHTML = '' +
+      '<li>当前筛选结果中，<strong>' + topLabel + '</strong> 领域问题最多，共 <strong>' + topValue + '</strong> 条，建议优先梳理共性根因。</li>' +
+      '<li>已解决问题 <strong>' + resolved + '</strong> 条，可从已解决案例中沉淀现场排查 SOP。</li>' +
+      '<li>问题领域图表与日期、进展、产品、项目筛选实时联动。</li>';
+  }
+
+  function renderOfflineHistogram(records) {
+    const canvas = document.getElementById('offlineHistogram');
+    const list = document.getElementById('offlineProjectConclusionList');
+    if (!canvas || !list) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const padL = 60, padR = 30, padT = 30, padB = 60;
+    ctx.clearRect(0, 0, W, H);
+
+    const projectMap = {};
+    records.forEach(item => { projectMap[item.project] = (projectMap[item.project] || 0) + 1; });
+    const entries = Object.entries(projectMap);
+
+    if (!entries.length) {
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('当前筛选条件下暂无项目分布数据', W / 2, H / 2);
+      list.innerHTML = '<li>暂无可输出的项目关注结论。</li>';
+      return;
+    }
+
+    const max = Math.max(...entries.map(item => item[1]), 1);
+    const chartW = W - padL - padR;
+    const chartH = H - padT - padB;
+    const slot = chartW / entries.length;
+    const barW = Math.min(56, slot * 0.55);
+
+    ctx.strokeStyle = '#d6dfef';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, H - padB);
+    ctx.lineTo(W - padR, H - padB);
+    ctx.stroke();
+
+    ctx.fillStyle = '#7c8aa5';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= max; i++) {
+      const y = H - padB - (chartH * (i / max));
+      ctx.strokeStyle = '#eef3fb';
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(W - padR, y);
+      ctx.stroke();
+      ctx.fillText(String(i), padL - 8, y + 4);
+    }
+
+    entries.forEach(([label, value], index) => {
+      const x = padL + index * slot + (slot - barW) / 2;
+      const h = chartH * (value / max);
+      const y = H - padB - h;
+      const gradient = ctx.createLinearGradient(0, y, 0, H - padB);
+      gradient.addColorStop(0, '#6aa9ff');
+      gradient.addColorStop(1, '#2f7cf6');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(x, y, barW, h);
+      ctx.fillStyle = '#1f2937';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(value), x + barW / 2, y - 8);
+      ctx.fillStyle = '#5b6780';
+      ctx.fillText(label, x + barW / 2, H - padB + 18);
+    });
+
+    const [topLabel, topValue] = entries.sort((a, b) => b[1] - a[1])[0];
+    const unresolved = records.filter(item => item.progress !== '已解决').length;
+    list.innerHTML = '' +
+      '<li>当前线下反馈集中在 <strong>' + topLabel + '</strong> 项目，共 <strong>' + topValue + '</strong> 条，建议重点跟踪现场问题复现与闭环节奏。</li>' +
+      '<li>当前仍未完全解决的问题共 <strong>' + unresolved + '</strong> 条，建议按项目维度拉通责任人复盘。</li>' +
+      '<li>该直方图可直接作为月报“线下反馈问题分布”页图表输入。</li>';
+  }
+
+  function renderOfflineAiAnalysis(records) {
+    const summary = document.getElementById('offlineAiSummary');
+    const advice = document.getElementById('offlineAiAdvice');
+    if (!summary || !advice) return;
+
+    if (!records.length) {
+      summary.textContent = '当前筛选条件下暂无线下反馈问题数据，AI 无法生成有效质量判断。';
+      advice.innerHTML = '<li>请调整日期、进展、产品或项目筛选条件后重试。</li>';
+      return;
+    }
+
+    const domainMap = {};
+    records.forEach(item => { domainMap[item.domain] = (domainMap[item.domain] || 0) + 1; });
+    const [topDomain, topCount] = Object.entries(domainMap).sort((a, b) => b[1] - a[1])[0];
+    const unresolved = records.filter(item => item.progress !== '已解决').length;
+    const observe = records.filter(item => item.progress === '需持续观察').length;
+    const solved = records.filter(item => item.progress === '已解决').length;
+
+    summary.textContent = 'AI判断：当前一个月内线下反馈问题共 ' + records.length + ' 条，其中已解决 ' + solved + ' 条，未完全闭环 ' + unresolved + ' 条。问题主要集中在“' + topDomain + '”领域（' + topCount + ' 条），说明该领域存在重复性或场景性质量风险，需要重点做现场验证与经验回收。';
+
+    advice.innerHTML = '' +
+      '<li>优先整理 <strong>' + topDomain + '</strong> 领域问题的复现场景、日志和排查动作，形成可复用排查清单。</li>' +
+      '<li>当前需持续观察问题 <strong>' + observe + '</strong> 条，建议明确观察周期、责任人和回传结论时间。</li>' +
+      '<li>建议将本月高频线下反馈与研发缺陷、市场问题工单进行交叉比对，识别是否存在同源质量问题。</li>';
+  }
+
+  function renderOfflineDetail(records) {
+    const tbody = document.getElementById('offlineDetailBody');
+    if (!tbody) return;
+    if (!records.length) {
+      tbody.innerHTML = '<tr><td colspan="13" class="empty-state">当前筛选条件下暂无线下反馈明细</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = records.map(item => '<tr>' +
+      '<td>' + item.no + '</td>' +
+      '<td>' + item.deviceSn + '</td>' +
+      '<td>' + item.controllerSn + '</td>' +
+      '<td>' + item.date + '</td>' +
+      '<td>' + item.reporter + '</td>' +
+      '<td>' + item.regionProduct + '</td>' +
+      '<td>' + item.project + '</td>' +
+      '<td>' + item.desc + '</td>' +
+      '<td>' + item.rootCause + '</td>' +
+      '<td>' + item.domain + '</td>' +
+      '<td><span class="tag ' + (item.progress === '已解决' ? 'green' : item.progress === '处理中' ? 'blue' : item.progress === '需持续观察' ? 'orange' : 'gray') + '">' + item.progress + '</span></td>' +
+      '<td>' + item.detail + '</td>' +
+      '<td>' + item.remark + '</td>' +
+    '</tr>').join('');
+  }
+
+  function renderOfflineMarketView() {
+    const records = getFilteredOfflineMarketRecords();
+    const total = records.length;
+    const newCount = records.filter(item => item.date.startsWith(offlineMonthPrefix)).length;
+    const solved = records.filter(item => item.progress === '已解决').length;
+    const pending = records.filter(item => item.progress !== '已解决').length;
+    const productLabel = document.getElementById('offlineProductFilter')?.value || 'all';
+
+    setText('offlineTotal', total);
+    setText('offlineNew', newCount);
+    setText('offlineSolved', solved);
+    setText('offlinePending', pending);
+    setText('offlineTotalTrend', total ? '当前筛选结果实时统计' : '暂无数据');
+    setText('offlineNewTrend', newCount ? '本月线下反馈持续进入' : '本月暂无新增');
+    setText('offlineSolvedTrend', total ? '解决率 ' + Math.round(solved / total * 100) + '%' : '暂无数据');
+    setText('offlinePendingTrend', pending ? '仍需持续闭环 ' + pending + ' 条' : '当前均已闭环');
+
+    const domainSubtitle = document.getElementById('offlineDomainSubtitle');
+    if (domainSubtitle) domainSubtitle.textContent = '当前展示【' + (productLabel === 'all' ? '全部产品' : productLabel) + '】范围内的问题领域分布，筛选结果共 ' + total + ' 条。';
+    const histogramSubtitle = document.getElementById('offlineHistogramSubtitle');
+    if (histogramSubtitle) histogramSubtitle.textContent = '横轴 = 项目，纵轴 = 问题数量；当前筛选结果共 ' + total + ' 条，可直接识别线下反馈高发项目。';
+
+    renderOfflineDomainChart(records);
+    renderOfflineHistogram(records);
+    renderOfflineAiAnalysis(records);
+    renderOfflineDetail(records);
+  }
+
+  function resetOfflineMarketFilters() {
+    const defaults = {
+      offlineProgressFilter: 'all',
+      offlineProductFilter: 'all',
+      offlineProjectFilter: 'all'
+    };
+    Object.keys(defaults).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = defaults[id];
+    });
+    ['offlineDateFrom', 'offlineDateTo'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    renderOfflineMarketView();
+  }
+
+  renderOfflineMarketView();
+
+
+  /* ===== 审计与闭环管理 */
+  let auditImgList = []; // 存储已选图片的 DataURL
+
+  function handleAuditImgUpload(input) {
+    const files = Array.from(input.files);
+    const MAX_SIZE = 2 * 1024 * 1024; // 2MB
+    const MAX_COUNT = 3;
+    const preview = document.getElementById('auditImgPreview');
+
+    files.forEach(file => {
+      if (auditImgList.length >= MAX_COUNT) {
+        alert('最多上传 3 张截图。');
+        return;
+      }
+      if (!['image/jpeg', 'image/png'].includes(file.type)) {
+        alert('仅支持 JPG/PNG 格式。');
+        return;
+      }
+      if (file.size > MAX_SIZE) {
+        alert('图片 "' + file.name + '" 超过 2MB，请压缩后再上传。');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        auditImgList.push(dataUrl);
+        renderAuditImgPreview();
+      };
+      reader.readAsDataURL(file);
+    });
+    // 重置 input 以允许重复选择同一文件
+    input.value = '';
+  }
+
+  function renderAuditImgPreview() {
+    const preview = document.getElementById('auditImgPreview');
+    preview.innerHTML = '';
+    auditImgList.forEach(function(src, idx) {
+      const wrap = document.createElement('div');
+      wrap.className = 'img-preview-item';
+      wrap.innerHTML = '<img src="' + src + '" alt="预览图' + (idx+1) + '" />'
+        + '<button class="del-btn" onclick="removeAuditImg(' + idx + ')">×</button>';
+      preview.appendChild(wrap);
+    });
+  }
+
+  function removeAuditImg(idx) {
+    auditImgList.splice(idx, 1);
+    renderAuditImgPreview();
+  }
+
+  function submitAuditForm() {
+    alert('（演示）审计问题已保存！实际系统将写入数据库并刷新列表。');
+    document.getElementById('auditAddPanel').style.display = 'none';
+    auditImgList = [];
+    renderAuditImgPreview();
+  }
+
+  function openAuditImg(imgEl) {
+    document.getElementById('auditImgModalSrc').src = imgEl.src;
+    document.getElementById('auditImgModal').classList.add('show');
+  }
+
+  function closeAuditImg() {
+    document.getElementById('auditImgModal').classList.remove('show');
+  }
+</script>
+</body>
+</html>
+
