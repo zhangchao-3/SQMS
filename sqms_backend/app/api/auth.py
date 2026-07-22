@@ -10,12 +10,15 @@ from app.models.user import SysUser
 from app.schemas.auth import CaptchaResponse, LoginRequest, LoginResponse, UserInfo, UserCreateRequest, UserListItem
 from app.services.auth_service import (
     get_user_by_account,
+    hash_password,
     increment_fail_count,
     update_last_login,
     verify_password,
     write_login_log,
 )
 from app.services.captcha_service import create_captcha, verify_captcha
+from datetime import datetime, timezone
+
 from app.core.config import get_settings
 
 router = APIRouter(prefix="/api/auth", tags=["认证"])
@@ -76,7 +79,6 @@ def login(body: LoginRequest, request: Request, db: Session = Depends(get_db)) -
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="账号或密码错误")
 
     # 3. 账号状态检查
-    from datetime import datetime, timezone
     if user.account_status == "DISABLED":
         write_login_log(db, login_account=body.login_account, result="FAIL",
                         fail_reason="账号已停用", user_id=user.user_id, login_ip=client_ip, captcha_pass_flag=1)
@@ -88,7 +90,7 @@ def login(body: LoginRequest, request: Request, db: Session = Depends(get_db)) -
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="账号已被临时锁定，请稍后再试")
 
     # 4. 校验密码
-    if not verify_password(user, body.password):
+    if not verify_password(user, body.password, db):
         increment_fail_count(db, user)
         write_login_log(db, login_account=body.login_account, result="FAIL",
                         fail_reason="密码错误", user_id=user.user_id, login_ip=client_ip, captcha_pass_flag=1)
@@ -168,7 +170,7 @@ def create_user(body: UserCreateRequest, db: Session = Depends(get_db), current_
     user = SysUser(
         user_name=body.user_name,
         login_account=body.login_account,
-        password_hash=body.password,
+        password_hash=hash_password(body.password),
         role_code=body.role_code,
         role_name=role_name,
         dept_name=body.dept_name,
@@ -246,6 +248,6 @@ def reset_password(user_id: int, body: dict, db: Session = Depends(get_db), curr
     if not user:
         raise HTTPException(status_code=404, detail="用户不存在")
 
-    user.password_hash = body.get("password", "123456")
+    user.password_hash = hash_password(body.get("password", "123456"))
     db.commit()
     return success_response(message="密码重置成功")

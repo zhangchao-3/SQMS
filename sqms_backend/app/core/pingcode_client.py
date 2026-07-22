@@ -171,3 +171,21 @@ def list_ship_tickets(product_id=None):
     if product_id:
         params["product_id"] = product_id
     return _paginate_all("/v1/ship/tickets", params=params)
+
+
+# ── Wiki / 知识管理 ──
+
+
+def list_wiki_spaces():
+    """获取所有知识空间。"""
+    return _paginate_all("/v1/wiki/spaces")
+
+
+def list_wiki_pages(space_id):
+    """获取空间下所有页面（平铺列表，含 parent 字段）。"""
+    return _paginate_all("/v1/wiki/pages", params={"space_id": space_id})
+
+
+def get_wiki_page_content(page_id, fmt="markdown"):
+    """获取页面正文内容。返回 dict，含 content 字段。"""
+    return _get(f"/v1/wiki/pages/{page_id}/content", params={"format_type": fmt})

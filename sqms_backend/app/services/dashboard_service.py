@@ -12,11 +12,22 @@ from app.models.defect import QmDefectOper, QmDefectCgbas, QmDefectStar, QmDefec
 _ALL_DEFECT_MODELS = [QmDefectOper, QmDefectCgbas, QmDefectStar, QmDefectSwas]
 from app.models.release import QmReleaseRecord
 from app.models.audit import QmAuditIssue
+from app.models.market import QmMarketOnlineIssue
 
-# 缺陷关闭状态列表（PingCode 中的关闭态，不含"关闭（非缺陷）"）
+# 缺陷统计口径：与“研发缺陷中心”默认展示保持一致
+_DEFECT_INCLUDED_STATUSES = [
+    "创建待审核",
+    "修改中",
+    "重复打开",
+    "PQA审核",
+    "挂起待解决",
+    "回归测试中",
+    "修改中（回归不通过）",
+    "挂起不解决",
+    "回归测试通过关闭",
+]
+# 缺陷关闭状态列表（PingCode 中的关闭态）
 _DEFECT_CLOSED_STATUSES = ["回归测试通过关闭", "挂起不解决"]
-# 排除的状态（不计入任何统计）
-_DEFECT_EXCLUDE_STATUSES = ["关闭（非缺陷）"]
 _PROJECT_GROUP_MAP = {
     "运营平台": ["运营平台", "运营平台-新"],
     "CGBAS商业版": ["CGBAS商业版", "CGBAS商业版-新"],
@@ -31,6 +42,28 @@ _RELEASE_PROJECT_MAP = {
     "SWAS星基项目": ["PointSky"],
     "SWAS自运营维护项目": ["PointNet国内自运营", "PointNet海外自运营"],
 }
+
+# 市场线上反馈问题所属项目名映射（归并到首页四大项目）
+_MARKET_ONLINE_PROJECT_MAP = {
+    "运营平台": ["运营平台"],
+    "CGBAS商业版": ["CGBAS商业版", "CGBASPro"],
+    "SWAS星基项目": ["PointSky"],
+    "SWAS自运营维护项目": ["SWAS自运营维护项目", "PointNet", "监测自运营"],
+}
+
+# 市场线上反馈问题统计口径：首页“市场线上反馈问题数量”
+# - 类型：RDM问题
+# - 问题类型：功能问题 / 性能问题 / 算法问题 / 数据运维类 / 环境部署类
+# - 状态排除：关闭（非问题）
+_MARKET_ONLINE_INCLUDED_ISSUE_TYPE = "RDM问题"
+_MARKET_ONLINE_INCLUDED_CATEGORIES = [
+    "功能问题",
+    "性能问题",
+    "算法问题",
+    "数据运维类",
+    "环境部署类",
+]
+_MARKET_ONLINE_EXCLUDED_STATUSES = ["关闭（非问题）"]
 
 
 def get_dashboard_overview(db: Session, month: Optional[str] = None) -> dict:
@@ -47,6 +80,7 @@ def get_dashboard_overview(db: Session, month: Optional[str] = None) -> dict:
     month_defect_filters = [func.date_format(m.created_at, "%Y-%m") == target_month for m in _ALL_DEFECT_MODELS]
     month_audit_filter = func.date_format(QmAuditIssue.created_at, "%Y-%m") == target_month
     month_release_filter = func.date_format(QmReleaseRecord.release_date, "%Y-%m") == target_month
+    month_market_online_filter = func.date_format(QmMarketOnlineIssue.created_at, "%Y-%m") == target_month
 
     # ---- 1. 顶部统计卡片 ----
     total_projects = db.query(QmProject).filter(QmProject.deleted_flag == 0).count()
@@ -65,9 +99,9 @@ def get_dashboard_overview(db: Session, month: Optional[str] = None) -> dict:
         QmWorkItemSnapshot.deleted_flag == 0, QmWorkItemSnapshot.item_status == "进行中", month_work_filter
     ).count()
 
-    # 缺陷（当月，排除"关闭（非缺陷）"）
+    # 缺陷（当月，统计口径与“研发缺陷中心”默认展示一致）
     defect_total_all = sum(
-        db.query(m).filter(m.deleted_flag == 0, m.defect_status.notin_(_DEFECT_EXCLUDE_STATUSES), month_defect_filters[i]).count()
+        db.query(m).filter(m.deleted_flag == 0, m.defect_status.in_(_DEFECT_INCLUDED_STATUSES), month_defect_filters[i]).count()
         for i, m in enumerate(_ALL_DEFECT_MODELS)
     )
     defect_closed_all = sum(
@@ -75,7 +109,7 @@ def get_dashboard_overview(db: Session, month: Optional[str] = None) -> dict:
         for i, m in enumerate(_ALL_DEFECT_MODELS)
     )
     defect_critical_all = sum(
-        db.query(m).filter(m.deleted_flag == 0, m.defect_status.notin_(_DEFECT_EXCLUDE_STATUSES), m.severity.in_(["致命", "严重"]), month_defect_filters[i]).count()
+        db.query(m).filter(m.deleted_flag == 0, m.defect_status.in_(_DEFECT_INCLUDED_STATUSES), m.severity.in_(["致命", "严重"]), month_defect_filters[i]).count()
         for i, m in enumerate(_ALL_DEFECT_MODELS)
     )
 
@@ -105,11 +139,11 @@ def get_dashboard_overview(db: Session, month: Optional[str] = None) -> dict:
     ).all()
     work_by_status = [{"name": r[0], "count": r[1]} for r in work_status_rows]
 
-    # ---- 3. 缺陷严重性分布（当月，排除"关闭（非缺陷）"）----
+    # ---- 3. 缺陷严重性分布（当月，统计口径与“研发缺陷中心”默认展示一致）----
     severity_rows = []
     for i, m in enumerate(_ALL_DEFECT_MODELS):
         rows = db.execute(
-            select(m.severity, func.count()).where(m.deleted_flag == 0, m.defect_status.notin_(_DEFECT_EXCLUDE_STATUSES), month_defect_filters[i]).group_by(m.severity)
+            select(m.severity, func.count()).where(m.deleted_flag == 0, m.defect_status.in_(_DEFECT_INCLUDED_STATUSES), month_defect_filters[i]).group_by(m.severity)
         ).all()
         severity_rows.extend(rows)
     severity_map = {}
@@ -141,9 +175,9 @@ def get_dashboard_overview(db: Session, month: Optional[str] = None) -> dict:
             month_work_filter,
         ).count()
 
-        # 缺陷（当月，排除"关闭（非缺陷）"）
+        # 缺陷（当月，统计口径与“研发缺陷中心”默认展示一致）
         d_total = sum(
-            db.query(m).filter(m.deleted_flag == 0, m.project_name.in_(project_names), m.defect_status.notin_(_DEFECT_EXCLUDE_STATUSES), month_defect_filters[i]).count()
+            db.query(m).filter(m.deleted_flag == 0, m.project_name.in_(project_names), m.defect_status.in_(_DEFECT_INCLUDED_STATUSES), month_defect_filters[i]).count()
             for i, m in enumerate(_ALL_DEFECT_MODELS)
         )
         d_closed = sum(
@@ -154,7 +188,7 @@ def get_dashboard_overview(db: Session, month: Optional[str] = None) -> dict:
         )
         d_critical = sum(
             db.query(m).filter(
-                m.deleted_flag == 0, m.project_name.in_(project_names), m.defect_status.notin_(_DEFECT_EXCLUDE_STATUSES), m.severity.in_(["致命", "严重"]), month_defect_filters[i]
+                m.deleted_flag == 0, m.project_name.in_(project_names), m.defect_status.in_(_DEFECT_INCLUDED_STATUSES), m.severity.in_(["致命", "严重"]), month_defect_filters[i]
             ).count()
             for i, m in enumerate(_ALL_DEFECT_MODELS)
         )
@@ -173,6 +207,17 @@ def get_dashboard_overview(db: Session, month: Optional[str] = None) -> dict:
             month_release_filter,
         ).count()
 
+        # 市场线上反馈问题（当月）
+        market_project_names = _MARKET_ONLINE_PROJECT_MAP.get(group_name, project_names)
+        market_online_count = db.query(QmMarketOnlineIssue).filter(
+            QmMarketOnlineIssue.deleted_flag == 0,
+            QmMarketOnlineIssue.project_name.in_(market_project_names),
+            QmMarketOnlineIssue.issue_type == _MARKET_ONLINE_INCLUDED_ISSUE_TYPE,
+            QmMarketOnlineIssue.issue_category.in_(_MARKET_ONLINE_INCLUDED_CATEGORIES),
+            QmMarketOnlineIssue.issue_status.notin_(_MARKET_ONLINE_EXCLUDED_STATUSES),
+            month_market_online_filter,
+        ).count()
+
         close_rate = round(d_closed / d_total * 100, 1) if d_total else 0
         completion_rate = round(wi_done / wi_total * 100, 1) if wi_total else 0
 
@@ -188,6 +233,7 @@ def get_dashboard_overview(db: Session, month: Optional[str] = None) -> dict:
             "defect_close_rate": close_rate,
             "release_total": rel_total,
             "release_success": rel_ok,
+            "market_online_count": market_online_count,
         })
 
     return {

@@ -21,7 +21,6 @@ const commonMenuList = [
 
 // 管理员专属菜单项
 const adminMenuList = [
-  { title: '模板管理', path: '/template-management', badge: 'Template · Admin' },
   { title: '用户管理', path: '/user-management', badge: 'User · Admin' },
 ]
 

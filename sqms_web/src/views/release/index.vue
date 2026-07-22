@@ -97,7 +97,18 @@ const tableColumns = [
 ]
 
 function getCurrentFilters() {
-  return filters.value
+  // 返回筛选参数对象（与 loadStats/loadList 一致），供后端 AI 分析跟随筛选
+  const params = {}
+  if (filterProject.value && filterProject.value !== '全部项目') params.project_name = filterProject.value
+  if (filterType.value && filterType.value !== '全部类型') params.version_type = filterType.value
+  const fd = filters.value[0]?.value
+  if (fd?.op === 'gt' && fd.date) params.release_date_start = fd.date
+  if (fd?.op === 'lt' && fd.date) params.release_date_end = fd.date
+  if (fd?.op === 'between' && fd.range?.length === 2) {
+    params.release_date_start = fd.range[0]
+    params.release_date_end = fd.range[1]
+  }
+  return params
 }
 
 const { analysis, loading: aiLoading, hasAnalyzed, refreshAnalysis } = useAiAnalysis('release', getCurrentFilters)

@@ -9,7 +9,6 @@ import ReleaseView from '../views/release/index.vue'
 import MarketOnlineView from '../views/market-online/index.vue'
 import MarketOfflineView from '../views/market-offline/index.vue'
 import AuditView from '../views/audit/index.vue'
-import TemplateManagementView from '../views/template-management/index.vue'
 import MonthlyReportView from '../views/monthly-report/index.vue'
 import UserManagementView from '../views/user-management/index.vue'
 
@@ -76,18 +75,11 @@ const routes = [
         component: AuditView,
         meta: { title: '研发过程质量审计', subtitle: '以审计输出结果展示为主，支持 SQA 补录、整改跟踪、超期闭环预警与 AI 质量分析。', requiresAuth: true },
       },
-      // ── 管理员专区：requiresAdmin 为 true，普通成员跳转 403 ──
-      {
-        path: 'template-management',
-        name: 'template-management',
-        component: TemplateManagementView,
-        meta: { title: '模板管理', subtitle: '管理员可维护公司通用质量月报模板、页面编排规则与模板版本发布状态。', requiresAuth: true, requiresAdmin: true },
-      },
       {
         path: 'monthly-report',
         name: 'monthly-report',
         component: MonthlyReportView,
-        meta: { title: '月报生成中心', subtitle: '基于统一模板与各模块 AI 分析结果，生成质量月报 PPT 并跟踪产出状态。', requiresAuth: true },
+        meta: { title: '月报生成中心', subtitle: '基于各模块真实数据，按需生成交互式质量月报 HTML。', requiresAuth: true },
       },
       {
         path: 'user-management',

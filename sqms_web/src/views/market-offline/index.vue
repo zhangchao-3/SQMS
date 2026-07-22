@@ -319,16 +319,19 @@ async function fetchData() {
     if (proj) params.project_name = proj
     if (d) params.domain_name = d
     if (s) params.progress_status = s
-    if (fd?.op === 'gt' && fd.date) params.feedback_date_start = fd.date
-    if (fd?.op === 'lt' && fd.date) params.feedback_date_end = fd.date
-    if (fd?.op === 'between' && fd.range?.length === 2) {
+    // 日期筛选：传递操作符(gt/lt/between)让后端选择正确的比较符
+    const dateOp = fd?.op ? String(fd.op) : undefined
+    if (fd?.op === 'gt' && fd.date) { params.feedback_date_start = fd.date; params.date_op = 'gt' }
+    else if (fd?.op === 'lt' && fd.date) { params.feedback_date_end = fd.date; params.date_op = 'lt' }
+    else if (fd?.op === 'between' && fd.range?.length === 2) {
       params.feedback_date_start = fd.range[0]
       params.feedback_date_end = fd.range[1]
+      params.date_op = 'between'
     }
 
     const [listRes, statsRes] = await Promise.all([
       getOfflineList(params),
-      getOfflineStats({ product_name: p, project_name: proj, domain_name: d, progress_status: s, feedback_date_start: params.feedback_date_start, feedback_date_end: params.feedback_date_end }),
+      getOfflineStats({ product_name: p, project_name: proj, domain_name: d, progress_status: s, feedback_date_start: params.feedback_date_start, feedback_date_end: params.feedback_date_end, date_op: dateOp }),
     ])
     tableData.list = listRes.list || []
     tableData.total = listRes.total || 0

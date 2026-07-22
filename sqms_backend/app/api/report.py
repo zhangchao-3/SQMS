@@ -1,154 +1,60 @@
-"""模板管理与月报生成 API 路由。"""
+"""月报 / 季报 / 年报 HTML 报告生成 API（按需生成，调用报告脚本）。"""
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import Response
 
 from app.core.security import get_current_user
-from app.db.session import get_db
-from app.schemas.report import (
-    ReportTaskCreate,
-    ReportTaskUpdate,
-    TemplatePublishPayload,
-    TemplateVersionCreate,
-    TemplateVersionUpdate,
-)
-from app.services import report_service
+from app.schemas.report import ReportGenerateRequest
+from app.services.report_script_service import generate_report
 
-router = APIRouter(prefix="/api/report", tags=["模板与月报"])
+router = APIRouter(prefix="/api/report", tags=["质量报告"])
 
 
-@router.get("/templates/list")
-def api_template_list(
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
-    publish_status: str | None = Query(None),
-    keyword: str | None = Query(None),
-    db=Depends(get_db),
+@router.post("/generate")
+def api_report_generate(
+    body: ReportGenerateRequest,
     _current_user: dict = Depends(get_current_user),
 ):
-    return report_service.list_templates(
-        db,
-        page=page,
-        page_size=page_size,
-        publish_status=publish_status,
-        keyword=keyword,
+    """按需生成 HTML 报告。
+
+    请求体：
+      - 月报：{ report_type: 'month', month: '2026-06' }
+      - 季报：{ report_type: 'quarter', year: 2026, quarter: 2 }
+      - 年报：{ report_type: 'year', year: 2026 }
+
+    返回：{ html, filename, months, report_type, period_label, period_range }
+    """
+    try:
+        html, filename, months, period_label, period_range = generate_report(
+            report_type=body.report_type,
+            month=body.month,
+            year=body.year,
+            quarter=body.quarter,
+        )
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"报告生成失败: {e}")
+    return {
+        "html": html,
+        "filename": filename,
+        "months": months,
+        "report_type": body.report_type,
+        "period_label": period_label,
+        "period_range": period_range,
+    }
+
+
+@router.get("/download/{month}")
+def api_report_download(
+    month: str,
+    _current_user: dict = Depends(get_current_user),
+):
+    """直接下载指定月份的月报 HTML 文件。"""
+    try:
+        html, filename, _, _, _ = generate_report(report_type="month", month=month)
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"报告生成失败: {e}")
+    return Response(
+        content=html,
+        media_type="text/html; charset=utf-8",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
     )
-
-
-@router.get("/templates/{template_id}")
-def api_template_detail(
-    template_id: int,
-    db=Depends(get_db),
-    _current_user: dict = Depends(get_current_user),
-):
-    return report_service._serialize_template_with_db(db, report_service.get_template(db, template_id))
-
-
-@router.post("/templates")
-def api_template_create(
-    body: TemplateVersionCreate,
-    db=Depends(get_db),
-    current_user: dict = Depends(get_current_user),
-):
-    return report_service.create_template(db, body, current_user)
-
-
-@router.put("/templates/{template_id}")
-def api_template_update(
-    template_id: int,
-    body: TemplateVersionUpdate,
-    db=Depends(get_db),
-    current_user: dict = Depends(get_current_user),
-):
-    return report_service.update_template(db, template_id, body, current_user)
-
-
-@router.post("/templates/{template_id}/publish")
-def api_template_publish(
-    template_id: int,
-    body: TemplatePublishPayload,
-    db=Depends(get_db),
-    current_user: dict = Depends(get_current_user),
-):
-    return report_service.publish_template(db, template_id, body, current_user)
-
-
-@router.delete("/templates/{template_id}")
-def api_template_delete(
-    template_id: int,
-    db=Depends(get_db),
-    _current_user: dict = Depends(get_current_user),
-):
-    return report_service.delete_template(db, template_id)
-
-
-@router.get("/templates/stats/overview")
-def api_template_stats(
-    db=Depends(get_db),
-    _current_user: dict = Depends(get_current_user),
-):
-    return report_service.template_stats(db)
-
-
-@router.get("/tasks/list")
-def api_report_task_list(
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
-    report_month: str | None = Query(None),
-    task_status: str | None = Query(None),
-    keyword: str | None = Query(None),
-    db=Depends(get_db),
-    _current_user: dict = Depends(get_current_user),
-):
-    return report_service.list_report_tasks(
-        db,
-        page=page,
-        page_size=page_size,
-        report_month=report_month,
-        task_status=task_status,
-        keyword=keyword,
-    )
-
-
-@router.get("/tasks/{report_task_id}")
-def api_report_task_detail(
-    report_task_id: int,
-    db=Depends(get_db),
-    _current_user: dict = Depends(get_current_user),
-):
-    return report_service._serialize_report_task(report_service.get_report_task(db, report_task_id))
-
-
-@router.post("/tasks")
-def api_report_task_create(
-    body: ReportTaskCreate,
-    db=Depends(get_db),
-    current_user: dict = Depends(get_current_user),
-):
-    return report_service.create_report_task(db, body, current_user)
-
-
-@router.put("/tasks/{report_task_id}")
-def api_report_task_update(
-    report_task_id: int,
-    body: ReportTaskUpdate,
-    db=Depends(get_db),
-    current_user: dict = Depends(get_current_user),
-):
-    return report_service.update_report_task(db, report_task_id, body, current_user)
-
-
-@router.delete("/tasks/{report_task_id}")
-def api_report_task_delete(
-    report_task_id: int,
-    db=Depends(get_db),
-    _current_user: dict = Depends(get_current_user),
-):
-    return report_service.delete_report_task(db, report_task_id)
-
-
-@router.get("/tasks/stats/overview")
-def api_report_task_stats(
-    db=Depends(get_db),
-    _current_user: dict = Depends(get_current_user),
-):
-    return report_service.report_task_stats(db)

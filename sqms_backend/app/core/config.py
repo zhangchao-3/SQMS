@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     ai2_api_url: str = Field(default="", alias="AI2_API_URL")
     ai2_api_key: str = Field(default="", alias="AI2_API_KEY")
     ai2_model: str = Field(default="", alias="AI2_MODEL")
+    monthly_report_ai_enabled: bool = Field(default=False, alias="MONTHLY_REPORT_AI_ENABLED")
 
     @property
     def sqlalchemy_database_uri(self) -> str:

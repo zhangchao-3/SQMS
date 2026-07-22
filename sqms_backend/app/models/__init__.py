@@ -11,4 +11,3 @@ from app.models.market import (  # noqa: F401
     QmMarketOnlineIssue,
 )
 from app.models.audit import QmAuditAttachment, QmAuditIssue  # noqa: F401
-from app.models.report import QmReportTask, QmTemplateBlock, QmTemplateVersion  # noqa: F401

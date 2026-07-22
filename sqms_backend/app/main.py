@@ -36,7 +36,10 @@ def _setup_logging() -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     _setup_logging()
+    from app.core.scheduler import start_scheduler, stop_scheduler
+    start_scheduler(hour=2, minute=0)
     yield
+    stop_scheduler()
 
 
 app = FastAPI(

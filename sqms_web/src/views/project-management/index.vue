@@ -223,7 +223,8 @@ const workSourceConclusions = computed(() => {
 const PIE_COLORS = ['#164791', '#1e7c58', '#c26420', '#7c3aed', '#dc2626', '#0ea5e9', '#d946ef', '#854d0e', '#64748b', '#be123c']
 const tempTaskWorkloadTotal = computed(() => {
   const raw = stats.value?.temp_task_workload_by_owner || []
-  return raw.reduce((sum, item) => sum + (item.count || 0), 0)
+  const total = raw.reduce((sum, item) => sum + (item.count || 0), 0)
+  return Number.isInteger(total) ? total : Number(total.toFixed(1))
 })
 const tempTaskWorkloadPie = computed(() => {
   const raw = stats.value?.temp_task_workload_by_owner || []
@@ -282,7 +283,9 @@ const OVERDUE_PIE_COLORS = ['#dc2626', '#ea580c', '#d97706', '#ca8a04', '#65a30d
 const MONTHLY_PIE_COLORS = ['#164791', '#1e7c58', '#c26420', '#7c3aed', '#dc2626', '#0ea5e9', '#d946ef', '#854d0e', '#64748b', '#be123c']
 const monthlyWorkloadTotal = computed(() => {
   const raw = stats.value?.monthly_workload_by_owner || []
-  return raw.reduce((sum, item) => sum + (item.count || 0), 0)
+  const total = raw.reduce((sum, item) => sum + (item.count || 0), 0)
+  // 修复浮点精度：14666.0000000000002 → 14666
+  return Number.isInteger(total) ? total : Number(total.toFixed(1))
 })
 const monthlyWorkloadPie = computed(() => {
   const raw = stats.value?.monthly_workload_by_owner || []

@@ -86,6 +86,7 @@ def api_offline_issue_list(
     keyword: str | None = Query(None),
     feedback_date_start: str | None = Query(None),
     feedback_date_end: str | None = Query(None),
+    date_op: str | None = Query(None),       # gt/lt/gte/lte/between
     db=Depends(get_db),
     _current_user: dict = Depends(get_current_user),
 ):
@@ -100,6 +101,7 @@ def api_offline_issue_list(
         keyword=keyword,
         feedback_date_start=feedback_date_start,
         feedback_date_end=feedback_date_end,
+        date_op=date_op,
     )
 
 
@@ -145,6 +147,9 @@ def api_offline_issue_stats(
     project_name: str | None = Query(None),
     domain_name: str | None = Query(None),
     progress_status: str | None = Query(None),
+    feedback_date_start: str | None = Query(None),
+    feedback_date_end: str | None = Query(None),
+    date_op: str | None = Query(None),       # gt/lt/gte/lte/between
     db=Depends(get_db),
     _current_user: dict = Depends(get_current_user),
 ):
@@ -154,6 +159,9 @@ def api_offline_issue_stats(
         project_name=project_name,
         domain_name=domain_name,
         progress_status=progress_status,
+        feedback_date_start=feedback_date_start,
+        feedback_date_end=feedback_date_end,
+        date_op=date_op,
     )
 
 
@@ -192,6 +200,15 @@ def api_offline_issue_delete(
     _current_user: dict = Depends(get_current_user),
 ):
     return market_service.delete_offline_issue(db, offline_issue_id)
+
+
+@router.delete("/offline/batch/all")
+def api_offline_issue_delete_all(
+    db=Depends(get_db),
+    _current_user: dict = Depends(get_current_user),
+):
+    """软删除全部线下反馈问题数据。"""
+    return market_service.delete_all_offline_issues(db)
 
 
 @router.get("/offline/{offline_issue_id}/attachments")

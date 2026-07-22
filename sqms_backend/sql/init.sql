@@ -385,4 +385,35 @@ ON DUPLICATE KEY UPDATE
     risk_level = VALUES(risk_level),
     summary = VALUES(summary);
 
+-- ── 知识库缓存表 ──
+
+CREATE TABLE IF NOT EXISTS qm_wiki_space (
+    id INT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
+    space_id VARCHAR(64) NOT NULL COMMENT 'PingCode 空间 ID',
+    name VARCHAR(200) NOT NULL COMMENT '空间名称',
+    identifier VARCHAR(64) DEFAULT '' COMMENT '空间标识符',
+    description TEXT COMMENT '空间描述',
+    synced_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '最后同步时间',
+    UNIQUE KEY uk_wiki_space_id (space_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='知识空间缓存表';
+
+CREATE TABLE IF NOT EXISTS qm_wiki_page (
+    id INT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
+    page_id VARCHAR(64) NOT NULL COMMENT 'PingCode 页面 ID',
+    space_id VARCHAR(64) NOT NULL COMMENT '所属空间 ID',
+    parent_id VARCHAR(64) DEFAULT NULL COMMENT '父页面 ID（NULL = 根页面）',
+    name VARCHAR(500) NOT NULL COMMENT '页面标题',
+    content LONGTEXT COMMENT 'Markdown 正文',
+    word_count INT DEFAULT 0 COMMENT '字数统计',
+    readings INT DEFAULT 0 COMMENT '阅读次数',
+    is_archived TINYINT DEFAULT 0 COMMENT '是否归档',
+    published_at DATETIME DEFAULT NULL COMMENT '发布时间',
+    created_by_name VARCHAR(100) DEFAULT '' COMMENT '创建人姓名',
+    updated_at_source DATETIME DEFAULT NULL COMMENT 'PingCode 端最后更新时间',
+    synced_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '最后同步时间',
+    UNIQUE KEY uk_wiki_page_id (page_id),
+    KEY ix_wiki_page_space (space_id),
+    KEY ix_wiki_page_space_parent (space_id, parent_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='知识页面缓存表';
+
 SET FOREIGN_KEY_CHECKS = 1;

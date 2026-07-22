@@ -1,9 +1,10 @@
 """发版记录 API 路由。"""
 
 import io
+import logging
 from datetime import date
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import StreamingResponse
 
 from app.core.security import get_current_user
@@ -13,6 +14,25 @@ from app.schemas.release import ReleaseRecordCreate, ReleaseRecordUpdate
 from app.services import release_service
 
 router = APIRouter(prefix="/api/release", tags=["发版记录"])
+
+
+def _preview_bytes(content: bytes, length: int = 32) -> tuple[str, str]:
+    preview = content[:length]
+    head_hex = preview.hex()
+    head_ascii = "".join(chr(b) if 32 <= b <= 126 else "." for b in preview)
+    return head_hex, head_ascii
+
+
+def _request_header_snapshot(request: Request) -> dict[str, str | None]:
+    interesting_headers = (
+        "content-type",
+        "content-length",
+        "origin",
+        "referer",
+        "user-agent",
+        "host",
+    )
+    return {name: request.headers.get(name) for name in interesting_headers}
 
 
 @router.get("/list")
@@ -67,6 +87,7 @@ def api_release_export(
 
 @router.post("/import")
 def api_release_import(
+    request: Request,
     file: UploadFile = File(...),
     db=Depends(get_db),
     current_user: dict = Depends(get_current_user),
@@ -74,7 +95,33 @@ def api_release_import(
     """导入 Excel 发版记录。"""
     content = file.file.read()
     default_user = current_user.get("login_account", "system")
-    return release_service.import_releases_from_excel(db, content, default_user=default_user)
+    logger = logging.getLogger("sqms")
+    head_hex, head_ascii = _preview_bytes(content)
+    headers = _request_header_snapshot(request)
+
+    logger.info(
+        "Release import request | filename=%s upload_content_type=%s size=%d head32_hex=%s head32_ascii=%s headers=%s",
+        file.filename,
+        file.content_type,
+        len(content),
+        head_hex,
+        head_ascii,
+        headers,
+    )
+
+    try:
+        return release_service.import_releases_from_excel(db, content, default_user=default_user)
+    except Exception:
+        logger.exception(
+            "Release import failed | filename=%s upload_content_type=%s size=%d head32_hex=%s head32_ascii=%s headers=%s",
+            file.filename,
+            file.content_type,
+            len(content),
+            head_hex,
+            head_ascii,
+            headers,
+        )
+        raise
 
 
 @router.get("/stats/overview")

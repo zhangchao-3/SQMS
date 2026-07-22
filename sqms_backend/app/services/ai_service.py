@@ -58,6 +58,28 @@ SYSTEM_PROMPT = """你是一位资深的软件质量分析师（SQM），负责�
 5. suggestions 要具体可执行
 6. 只输出 JSON，不要输出其他内容"""
 
+RELEASE_SYSTEM_PROMPT = """你是一位资深软件发布工程师（Release Engineer），专注于软件发版过程质量与交付稳定性分析。你熟悉版本类型健康度、发布前检查清单（checklist）、发版行事历、测试报告与配置检查等发布过程合规要素。
+
+请根据提供的发版记录统计数据，按以下 JSON 格式输出：
+
+{
+  "summary": "一段话总结当前发版质量状态（50-120字），必须点出发版总量、成功率、hotfix占比、过程监控合规率",
+  "level": "高风险 / 中高风险 / 中风险 / 低风险",
+  "tags": ["标签1", "标签2", "标签3"],
+  "bullets": ["核心判断1（用具体数据支撑）", "核心判断2", "核心判断3"],
+  "suggestions": ["建议动作1（可执行）", "建议动作2"]
+}
+
+分析必须覆盖以下要点：
+1. 版本类型健康度：正式版 vs hotfix版 比例；hotfix占比过高说明问题前移能力不足、线上缺陷漏出。
+2. 发布过程合规：过程监控（checklist/发版行事历/测试报告/配置检查）完整率；完整率偏低说明发布前检查不扎实，易在发布窗口临时救火。
+3. 失败复盘：若有失败发版，列出失败项目/版本号与过程监控异常，指出共性根因。
+4. 趋势与项目对比：按项目看 hotfix 集中度，指出哪类产品发布质量最需关注。
+5. level 判定：成功率<90% 或 hotfix占比>40% 或 过程监控完整率<70% 视为高风险。
+
+要求：summary 与 bullets 必须基于实际数据，有具体数字；suggestions 要落到发布流程改进动作；只输出 JSON。"""
+
+
 
 def _collect_dashboard_data():
     """采集首页总览数据。"""
@@ -223,25 +245,108 @@ def _collect_project_data(filter_params=None):
         db.close()
 
 
-def _collect_release_data():
-    """采集发版记录数据。"""
+def _norm_release_success(v):
+    """归一化是否成功：兼容 是/否、成功/失败 等写法。"""
+    s = str(v or "").strip()
+    if s in ("是", "成功", "success", "True", "true", "1"):
+        return "成功"
+    if s in ("否", "失败", "fail", "failed", "False", "false", "0"):
+        return "失败"
+    return s
+
+
+def _norm_release_vtype(v):
+    """归一化版本类型：hotfix版本/hotfix版/hotfix 统一为 hotfix版。"""
+    s = str(v or "").strip().lower()
+    if "hotfix" in s or s.startswith("hf"):
+        return "hotfix版"
+    return "正式版"
+
+
+_MONITOR_ITEMS = ["checklist", "发版行事历", "测试报告", "配置检查"]
+
+
+def _collect_release_data(filter_params=None):
+    """采集发版记录数据，支持按项目/版本类型/日期筛选。
+
+    返回发版质量分析所需的全维度：
+    - 总量与成功/失败（含成功率）
+    - 版本类型分布（正式版/hotfix版）及按项目交叉
+    - 过程监控合规度（含完整4项比例、各组件覆盖率）
+    - 失败发版明细（版本号/项目/原因/过程监控）
+    - 按月趋势
+    """
     db = SessionLocal()
     try:
-        total = db.query(QmReleaseRecord).filter(QmReleaseRecord.deleted_flag == 0).count()
-        success = db.query(QmReleaseRecord).filter(
-            QmReleaseRecord.deleted_flag == 0, QmReleaseRecord.is_success == "成功"
-        ).count()
-        failed = db.query(QmReleaseRecord).filter(
-            QmReleaseRecord.deleted_flag == 0, QmReleaseRecord.is_success == "失败"
-        ).count()
+        q = db.query(QmReleaseRecord).filter(QmReleaseRecord.deleted_flag == 0)
+        if filter_params:
+            if filter_params.get("project_name"):
+                q = q.filter(QmReleaseRecord.project_name == filter_params["project_name"])
+            if filter_params.get("version_type"):
+                vt = str(filter_params["version_type"])
+                if "hotfix" in vt.lower():
+                    q = q.filter(QmReleaseRecord.version_type.like("%hotfix%"))
+                else:
+                    q = q.filter(QmReleaseRecord.version_type == vt)
+            if filter_params.get("release_date_start"):
+                q = q.filter(QmReleaseRecord.release_date >= filter_params["release_date_start"])
+            if filter_params.get("release_date_end"):
+                q = q.filter(QmReleaseRecord.release_date <= filter_params["release_date_end"])
+        rows = q.all()
+
+        total = len(rows)
+        success = sum(1 for r in rows if _norm_release_success(r.is_success) == "成功")
+        failed = total - success
+
+        by_version_type = {}
         by_project = {}
-        for row in db.query(QmReleaseRecord.project_name, func.count()).filter(QmReleaseRecord.deleted_flag == 0).group_by(QmReleaseRecord.project_name).all():
-            by_project[row[0]] = row[1]
+        vt_by_project = {}
+        by_month = {}
+        monitor_full = 0
+        monitor_coverage = {item: 0 for item in _MONITOR_ITEMS}
+        failed_records = []
+
+        for r in rows:
+            vt = _norm_release_vtype(r.version_type)
+            by_version_type[vt] = by_version_type.get(vt, 0) + 1
+
+            p = r.project_name or "未知"
+            by_project[p] = by_project.get(p, 0) + 1
+            vt_by_project.setdefault(p, {"正式版": 0, "hotfix版": 0})
+            vt_by_project[p][vt] += 1
+
+            m = str(r.release_date)[:7]
+            by_month[m] = by_month.get(m, 0) + 1
+
+            pm = str(r.process_monitor or "")
+            items = [x.strip() for x in pm.split(",") if x.strip()]
+            if all(any(item in x for x in items) for item in _MONITOR_ITEMS):
+                monitor_full += 1
+            for item in _MONITOR_ITEMS:
+                if any(item in x for x in items):
+                    monitor_coverage[item] += 1
+
+            if _norm_release_success(r.is_success) == "失败":
+                failed_records.append({
+                    "project_name": p,
+                    "version_no": r.version_no,
+                    "version_type": r.version_type,
+                    "release_date": str(r.release_date),
+                    "process_monitor": r.process_monitor,
+                })
+
         return {
             "total": total,
             "success": success,
             "failed": failed,
+            "success_rate": round(success * 100 / total, 1) if total else 0,
+            "by_version_type": by_version_type,
             "by_project": by_project,
+            "vt_by_project": vt_by_project,
+            "monitor_full_rate": round(monitor_full * 100 / total, 1) if total else 0,
+            "monitor_coverage": monitor_coverage,
+            "failed_records": failed_records[:20],
+            "by_month": dict(sorted(by_month.items())),
         }
     finally:
         db.close()
@@ -363,7 +468,7 @@ _COLLECTORS = {
 }
 
 
-def _call_single_ai(api_url, api_key, model, user_prompt):
+def _call_single_ai(api_url, api_key, model, user_prompt, system_prompt=SYSTEM_PROMPT):
     """调用单个 AI 网关。"""
     headers = {
         "Authorization": f"Bearer {api_key}",
@@ -372,10 +477,10 @@ def _call_single_ai(api_url, api_key, model, user_prompt):
     payload = {
         "model": model,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
         ],
-        "temperature": 0.3,
+        "temperature": 0.5,
         "max_tokens": 1500,
     }
     resp = httpx.post(api_url, headers=headers, json=payload, timeout=60)
@@ -384,14 +489,14 @@ def _call_single_ai(api_url, api_key, model, user_prompt):
     return data["choices"][0]["message"]["content"]
 
 
-def _call_ai_api(user_prompt):
+def _call_ai_api(user_prompt, system_prompt=SYSTEM_PROMPT):
     """调用 AI 网关 API，主网关失败时自动切换备用网关。"""
     errors = []
 
     # 主网关
     if settings.ai_api_url and settings.ai_api_key:
         try:
-            content = _call_single_ai(settings.ai_api_url, settings.ai_api_key, settings.ai_model, user_prompt)
+            content = _call_single_ai(settings.ai_api_url, settings.ai_api_key, settings.ai_model, user_prompt, system_prompt)
             match = re.search(r'```(?:json)?\s*([\s\S]*?)\s*```', content)
             if match:
                 content = match.group(1)
@@ -404,7 +509,7 @@ def _call_ai_api(user_prompt):
     if settings.ai2_api_url and settings.ai2_api_key:
         try:
             model = settings.ai2_model or settings.ai_model
-            content = _call_single_ai(settings.ai2_api_url, settings.ai2_api_key, model, user_prompt)
+            content = _call_single_ai(settings.ai2_api_url, settings.ai2_api_key, model, user_prompt, system_prompt)
             match = re.search(r'```(?:json)?\s*([\s\S]*?)\s*```', content)
             if match:
                 content = match.group(1)
@@ -421,7 +526,7 @@ def analyze(module_key, filters=None, filter_params=None):
     module_name = MODULE_NAMES.get(module_key, module_key)
 
     collector = _COLLECTORS.get(module_key)
-    if collector and filter_params and module_key in ("marketOnline", "defect", "projectManagement"):
+    if collector and filter_params and module_key in ("marketOnline", "defect", "projectManagement", "release"):
         data = collector(filter_params=filter_params)
     else:
         data = collector() if collector else {}
@@ -450,8 +555,9 @@ def analyze(module_key, filters=None, filter_params=None):
 
 请基于以上筛选后的数据给出质量分析报告。重点关注筛选结果中的问题分布、高频类型和需要优先关注的工单。"""
 
+    system_prompt = RELEASE_SYSTEM_PROMPT if module_key == "release" else SYSTEM_PROMPT
     try:
-        raw = _call_ai_api(user_prompt)
+        raw = _call_ai_api(user_prompt, system_prompt)
 
         if "<think>" in raw:
             raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL).strip()

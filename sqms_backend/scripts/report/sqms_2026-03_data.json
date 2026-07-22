@@ -1,0 +1,1537 @@
+{
+  "meta": {
+    "month": "2026-03",
+    "month_label": "2026年3月",
+    "month_short": "3月",
+    "period_start": "2026-03-01",
+    "period_end": "2026-03-31",
+    "generated_date": "2026-07-17",
+    "source": "SQMS MySQL (sqms_dev)"
+  },
+  "modules": {
+    "defect": {
+      "total": 64,
+      "raw_total": 71,
+      "excluded_count": 7,
+      "excluded_breakdown": {
+        "关闭（非缺陷）": 2,
+        "创建审核不通过": 5
+      },
+      "closed": 64,
+      "open": 0,
+      "close_rate": 100.0,
+      "severe_count": 5,
+      "severe_levels": [
+        "严重"
+      ],
+      "severity_dist": {
+        "轻微": 23,
+        "一般": 36,
+        "严重": 5
+      },
+      "status_dist": {
+        "回归测试通过关闭": 64
+      },
+      "module_dist": {
+        "【H5】服务范围": 16,
+        "【自运营】播发": 11,
+        "【资源池管理】资源池": 10,
+        "【星基】ATM": 6,
+        "【PointSDK】开通/入库/激活": 3,
+        "【交易管理】订单管理": 3,
+        "【客户定制】": 2,
+        "【内置账号】设备管理": 2,
+        "【自运营】Stream": 2,
+        "【OpenAPI】": 1,
+        "【OpenAPI】，【PointSDK】开通/入库/激活": 1,
+        "【CGBAS_Mointer】POST": 1,
+        "【CGBAS_CORS】在线地图": 1,
+        "【星基】轨道综合": 1,
+        "【星基】编码引擎": 1,
+        "【星基】轨道综合，【星基】精密产品": 1,
+        "【星基】播发": 1,
+        "【自运营】NVRS": 1
+      },
+      "owner_dist": {
+        "符秀香": 11,
+        "卢楠楠": 10,
+        "毛文鑫": 9,
+        "蔡宇停": 9,
+        "郭迁": 6,
+        "龚子玮": 4,
+        "王泉": 3,
+        "邹振鹏": 2,
+        "金俊鑫": 2,
+        "杜俊锋": 2
+      },
+      "project_dist": {
+        "运营平台": 38,
+        "CGBAS商业版": 2,
+        "SWAS星基敏捷项目": 10,
+        "SWAS自运营维护项目": 12,
+        "SWAS自运营维护项目-新": 2
+      },
+      "by_project": [
+        {
+          "name": "运营平台",
+          "total": 38,
+          "closed": 38,
+          "open": 0,
+          "severe": 0,
+          "close_rate": 100.0,
+          "module_dist": {
+            "【H5】服务范围": 16,
+            "【资源池管理】资源池": 10,
+            "【PointSDK】开通/入库/激活": 3,
+            "【交易管理】订单管理": 3,
+            "【客户定制】": 2,
+            "【内置账号】设备管理": 2,
+            "【OpenAPI】": 1,
+            "【OpenAPI】，【PointSDK】开通/入库/激活": 1
+          }
+        },
+        {
+          "name": "SWAS自运营维护项目",
+          "total": 12,
+          "closed": 12,
+          "open": 0,
+          "severe": 2,
+          "close_rate": 100.0,
+          "module_dist": {
+            "【自运营】播发": 10,
+            "【自运营】Stream": 2
+          }
+        },
+        {
+          "name": "SWAS星基敏捷项目",
+          "total": 10,
+          "closed": 10,
+          "open": 0,
+          "severe": 0,
+          "close_rate": 100.0,
+          "module_dist": {
+            "【星基】ATM": 6,
+            "【星基】轨道综合": 1,
+            "【星基】编码引擎": 1,
+            "【星基】轨道综合，【星基】精密产品": 1,
+            "【星基】播发": 1
+          }
+        },
+        {
+          "name": "CGBAS商业版",
+          "total": 2,
+          "closed": 2,
+          "open": 0,
+          "severe": 1,
+          "close_rate": 100.0,
+          "module_dist": {
+            "【CGBAS_Mointer】POST": 1,
+            "【CGBAS_CORS】在线地图": 1
+          }
+        },
+        {
+          "name": "SWAS自运营维护项目-新",
+          "total": 2,
+          "closed": 2,
+          "open": 0,
+          "severe": 2,
+          "close_rate": 100.0,
+          "module_dist": {
+            "【自运营】播发": 1,
+            "【自运营】NVRS": 1
+          }
+        }
+      ],
+      "sample": [
+        {
+          "defect_code": "SWAS3-2182",
+          "title": "【SWAS自运营】【欧洲容器化环境】测站启动后，数据龄期特别高",
+          "project_name": "SWAS自运营维护项目",
+          "product_name": "SWAS自运营维护项目",
+          "module_name": "【自运营】Stream",
+          "owner_name": "沈磊1",
+          "severity": "严重",
+          "defect_status": "回归测试通过关闭",
+          "source_system": "PingCode",
+          "created_at": "2026-03-27",
+          "closed_at": "2026-03-31"
+        },
+        {
+          "defect_code": "SWASADMINDEMO-172",
+          "title": "【当前故事用于修复改问题】【SWAS自运营】【国内自运营】【线上模拟测试】部分点位生产环境与预发环境 单基站后处理结果出",
+          "project_name": "SWAS自运营维护项目-新",
+          "product_name": "SWAS自运营维护项目-新",
+          "module_name": "【自运营】NVRS",
+          "owner_name": "张小康",
+          "severity": "严重",
+          "defect_status": "回归测试通过关闭",
+          "source_system": "PingCode",
+          "created_at": "2026-03-25",
+          "closed_at": "2026-06-24"
+        },
+        {
+          "defect_code": "SWASADMINDEMO-203",
+          "title": "【SWAS自运营】【v3.3.5.0】将测站从NRTK中剔除后，此时还是通过得分计算是否切站，剔除后的测站依旧得分最高时",
+          "project_name": "SWAS自运营维护项目-新",
+          "product_name": "SWAS自运营维护项目-新",
+          "module_name": "【自运营】播发",
+          "owner_name": "杜俊锋",
+          "severity": "严重",
+          "defect_status": "回归测试通过关闭",
+          "source_system": "PingCode",
+          "created_at": "2026-03-12",
+          "closed_at": "2026-06-24"
+        },
+        {
+          "defect_code": "SWAS3-2082",
+          "title": "【SWAS自运营】【v3.3.3.0】4063差分压缩3s的播发间隔，用户接收的差分数据与MSM4的差分数据大量不一致",
+          "project_name": "SWAS自运营维护项目",
+          "product_name": "SWAS自运营维护项目",
+          "module_name": "【自运营】播发",
+          "owner_name": "杜俊锋",
+          "severity": "严重",
+          "defect_status": "回归测试通过关闭",
+          "source_system": "PingCode",
+          "created_at": "2026-03-06",
+          "closed_at": "2026-03-12"
+        },
+        {
+          "defect_code": "CGBAS-4386",
+          "title": "【CGBAS Pro】【v1.3.5】【Monitor】坐标约束手动设置基准值与实际测站坐标偏差16m时，解算结果与实际",
+          "project_name": "CGBAS商业版",
+          "product_name": "CGBAS商业版",
+          "module_name": "【CGBAS_Mointer】POST",
+          "owner_name": "艾庆华",
+          "severity": "严重",
+          "defect_status": "回归测试通过关闭",
+          "source_system": "PingCode",
+          "created_at": "2026-03-06",
+          "closed_at": "2026-03-09"
+        }
+      ]
+    },
+    "release": {
+      "total": 26,
+      "success": 26,
+      "fail": 0,
+      "success_rate": 100.0,
+      "version_type_dist": {
+        "正式版": 17,
+        "hotfix版本": 8,
+        "hotfix版": 1
+      },
+      "project_dist": {
+        "运营平台": 11,
+        "CGBASPro": 1,
+        "PointNet国内自运营": 2,
+        "PointNet海外自运营": 4,
+        "PointSky": 8
+      },
+      "detail": [
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "运营平台",
+          "version_no": "v1.12.3.0-华测&者远",
+          "version_desc": "一、新增/变更功能\n1、资源置换\n资源置换支持未使用且未激活的GEO预码、外置非通用兑换券的规格资源：1年可换8个月或80天，1月可换10天。\n1）置换过程\n选中预码后进入置换确认页面，选择置换的规格并进行二次确认后，即可完成置换操作。对于批量置换操作，每次必须选择同一个规格进行置换，最多可选择100条。\n2）置换后的资源变化\n（1）被置换的预码\n使用状态变为“已使用”、激活状态变为“已激活”，剩余天数变为0天，资源使用方式变为“置换”，其余信息不变。详情页面“置换后资源”显示置换生成的资源。\n（2）置换生成的新资源\n新生成的预码，使用状态为“未使用”、激活状态为“未激活”，剩余天数与商品规格相同，资源使用方式为“正常使用”，详情页面“置换前资源”显示置换前的资源。\n2、账号激活通知\n支持农业产品线一键固定设备和PointSDK设备激活后推送kafka消息。\n3、客商主数据对接补充需求\n处理以下几种客商数据的场景：\n（1）新增一级代理商\n（2）新增二级代理商\n（3）变更一级、二级代理商基础信息（公司名称、手机号、邮箱等）。",
+          "version_type": "正式版",
+          "release_date": "2026-03-05",
+          "is_success": "是",
+          "process_monitor": "测试报告,checklist,发版行事历"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "运营平台",
+          "version_no": "v1.12.3.0-南美",
+          "version_desc": "为统一全球版本，和生产环境当前版本的功能保持一致，验证通过",
+          "version_type": "正式版",
+          "release_date": "2026-03-10",
+          "is_success": "是",
+          "process_monitor": "测试报告,checklist,发版行事历"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "运营平台",
+          "version_no": "v1.12.3.0-欧洲",
+          "version_desc": "为统一全球版本，和生产环境当前版本的功能保持一致，验证通过",
+          "version_type": "正式版",
+          "release_date": "2026-03-10",
+          "is_success": "是",
+          "process_monitor": "测试报告,checklist,发版行事历"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "运营平台",
+          "version_no": "v1.12.3.0-土耳其",
+          "version_desc": "为统一全球版本，和生产环境当前版本的功能保持一致，验证通过",
+          "version_type": "正式版",
+          "release_date": "2026-03-10",
+          "is_success": "是",
+          "process_monitor": "测试报告,checklist,发版行事历"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "运营平台",
+          "version_no": "v1.12.3.0-美国",
+          "version_desc": "为统一全球版本，和生产环境当前版本的功能保持一致，验证通过",
+          "version_type": "正式版",
+          "release_date": "2026-03-10",
+          "is_success": "是",
+          "process_monitor": "测试报告,checklist,发版行事历"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "运营平台",
+          "version_no": "v1.12.3.0-日本",
+          "version_desc": "为统一全球版本，和生产环境当前版本的功能保持一致，验证通过",
+          "version_type": "正式版",
+          "release_date": "2026-03-10",
+          "is_success": "是",
+          "process_monitor": "测试报告,checklist,发版行事历"
+        },
+        {
+          "serial_no": null,
+          "business_type": "商业版",
+          "project_name": "CGBASPro",
+          "version_no": "Monitor-v1.3.5.0",
+          "version_desc": "1、新特性\n1）POST引擎支持读取RINEX文件进行解算（仅单体部署支持）；\n2）数据库支持OceanBase；\n3）RTK引擎解算结果支持TCP/UDP以指定协议输出；\n4）支持第三方调用接口实现挪点操作；\n2、优化项\n1）申请码发生变化触发注册失败消息告警；\n2）POST引擎坐标约束功能优化；",
+          "version_type": "正式版",
+          "release_date": "2026-03-12",
+          "is_success": "是",
+          "process_monitor": "测试报告,发版行事历"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "运营平台",
+          "version_no": "v1.12.3.0-亚太",
+          "version_desc": "为统一全球版本，和生产环境当前版本的功能保持一致，验证通过",
+          "version_type": "正式版",
+          "release_date": "2026-03-12",
+          "is_success": "是",
+          "process_monitor": "测试报告,checklist,发版行事历"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "PointNet国内自运营",
+          "version_no": "国内预发-v3.3.3.0",
+          "version_desc": "本次新增功能：\n挂载点支持4063差分电文播发及压缩；\n单基站模式播发4063完好性电文；\n欧洲切站逻辑优化(发布后关闭)；\n系统配置增加字典配置，支持对接收机、天线、坐标系等进行自定义配置；\n支持将不同接收机QZSS偏差传到底层；\n添加对流层实时查询功能；\n系统配置-默认地图支持谷歌地图、天地图；\n\n功能优化：\ngranafa增加测站位移监控；\n服务范围查询性能优化；\nNRTK引擎优化：\n新增、编辑引擎时，支持多测站查询\n支持基线状态查询\n网图支持测站查询\nDelaunay基线与冗余基线通过不同颜色区分\n\nBRDC时间改为GPS时展示；\n播发Ntrip协议时用户获取挂载点mountpoint与ID不一致；",
+          "version_type": "正式版",
+          "release_date": "2026-03-17",
+          "is_success": "是",
+          "process_monitor": "测试报告,发版行事历,checklist"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "PointNet国内自运营",
+          "version_no": "国内预发-v3.3.3.0--相同",
+          "version_desc": "本次新增功能： 挂载点支持4063差分电文播发及压缩； 单基站模式播发4063完好性电文； 欧洲切站逻辑优化(发布后关闭)； 系统配置增加字典配置，支持对接收机、天线、坐标系等进行自定义配置； 支持将不同接收机QZSS偏差传到底层； 添加对流层实时查询功能； 系统配置-默认地图支持谷歌地图、天地图；  功能优化： granafa增加测站位移监控； 服务范围查询性能优化； NRTK引擎优化： 新增、编辑引擎时，支持多测站查询 支持基线状态查询 网图支持测站查询 Delaunay基线与冗余基线通过不同颜色区分  BRDC时间改为GPS时展示； 播发Ntrip协议时用户获取挂载点mountpoint与ID不一致；",
+          "version_type": "正式版",
+          "release_date": "2026-03-17",
+          "is_success": "是",
+          "process_monitor": "测试报告,配置检查,发版行事历,checklist"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "运营平台",
+          "version_no": "v1.13.0.0-华测&者远",
+          "version_desc": "1、资源池开通资源时的入库及激活方式更新\n1）新增服务实例时添加“设备自动入库”选项\n打开设备自动入库：使用不在库的设备调用预鉴权/鉴权接口、Ntrip鉴权登录时，设备可直接入库。\n关闭设备自动入库：设备需通过web订单或者openAPI调用的方式入库，类似当前一键固定的入库方式。\n激活方式\n（1）入库即激活：指通过web订单或者openAPI调用入库后，设备会直接激活。\n（2）手动激活：设备入库后，仍需要调用激活openAPI，或者web端点击激活按钮后，设备才可以使用。\n（3）设备使用激活：首次Ntrip连接结束后，设备才会激活。\n2）批量激活功能修改\n（1）页面批量激活功能，支持手动激活”SDK控制台激活“方式的设备和”SDK设备使用激活“方式的设备。\n（2）批量激活openAPI，支持手动激活”SDK控制台激活“方式的设备和”SDK设备使用激活“方式的设备。\n2、定制PN功能\n通用用户页面新增【定制PN绑定】按钮，给指定代理商配置定制PN，单个代理商用户可定制多个PN。\n支持定制SDK和一键固定的PN，使用定制PN出库后，设备自动归属到对应用户名下。\n3、上线定位与服务商城\n目",
+          "version_type": "正式版",
+          "release_date": "2026-03-19",
+          "is_success": "是",
+          "process_monitor": "测试报告,checklist,发版行事历"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "PointNet海外自运营",
+          "version_no": "美国-v3.3.3.0",
+          "version_desc": "本次新增功能：\n挂载点支持4063差分电文播发及压缩；\n单基站模式播发4063完好性电文；\n欧洲切站逻辑优化(发布后关闭)；\n系统配置增加字典配置，支持对接收机、天线、坐标系等进行自定义配置；\n支持将不同接收机QZSS偏差传到底层；\n添加对流层实时查询功能；\n系统配置-默认地图支持谷歌地图、天地图；\n\n功能优化：\ngranafa增加测站位移监控；\n服务范围查询性能优化；\nNRTK引擎优化：\n新增、编辑引擎时，支持多测站查询\n支持基线状态查询\n网图支持测站查询\nDelaunay基线与冗余基线通过不同颜色区分\n\nBRDC时间改为GPS时展示；\n播发Ntrip协议时用户获取挂载点mountpoint与ID不一致；",
+          "version_type": "正式版",
+          "release_date": "2026-03-19",
+          "is_success": "是",
+          "process_monitor": "测试报告,发版行事历,checklist"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "运营平台",
+          "version_no": "v1.13.0.1-hotfix",
+          "version_desc": "订单列表页的数量显示有误，经决策发一个hotfix修复",
+          "version_type": "hotfix版本",
+          "release_date": "2026-03-20",
+          "is_success": "是",
+          "process_monitor": "测试报告,checklist,发版行事历"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "运营平台",
+          "version_no": "v1.13.0.1-华测&者远",
+          "version_desc": "发hotfix时未清理CND缓存，导致部分用户登录不上，再次发hotfix修复",
+          "version_type": "hotfix版",
+          "release_date": "2026-03-21",
+          "is_success": "是",
+          "process_monitor": "测试报告,配置检查,发版行事历,checklist"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "PointSky",
+          "version_no": "v4.3.3.1-拉美",
+          "version_desc": "星基增强系统\n【构建版本】v4.3.3.1\n【发布环境】\n拉美环境\n【发布模块】\nswas-engine-encoder\nswas-product-extension\nswas-engine-integrity\nswas-engine-integrity-ppp\nswas-engine-upd\nswas-engine-atm\nswas-stream\nswas-precision\n【更新内容】\n1. 修复单独播发BRDC数据时会断开的问题\n2. 北斗卫星PRN调整后，北二、北三划分不正确的问题\n3. QI引擎优化调整\n4. 修复测站较多时获取站信息超时的问题",
+          "version_type": "hotfix版本",
+          "release_date": "2026-03-23",
+          "is_success": "是",
+          "process_monitor": "测试报告,配置检查,发版行事历,chec"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "PointSky",
+          "version_no": "v4.3.3.1",
+          "version_desc": "星基增强系统\n【构建版本】v4.3.3.1\n【发布环境】\n生产环境（灰度）\n【发布模块】\nswas-engine-encoder\nswas-product-extension\nswas-engine-integrity\nswas-engine-integrity-ppp\nswas-engine-ppp\nswas-engine-atm\n【更新内容】\n1. 修复单独播发BRDC数据时会断开的问题\n2. 北斗卫星PRN调整后，北二、北三划分不正确的问题\n3. QI引擎优化调整\n4. 修复测站较多时获取站信息超时的问题",
+          "version_type": "hotfix版本",
+          "release_date": "2026-03-24",
+          "is_success": "是",
+          "process_monitor": "测试报告,配置检查,发版行事历,chec"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "PointNet海外自运营",
+          "version_no": "v1.3.4.1-拉美",
+          "version_desc": "增加redis组件：\n增加redis组件，最小规格即可，主备模式；\n\n1.3.3功能：\n挂载点增加选站距离\n增加2个服务范围接口供运营平台调用\n\n1.3.4功能：\n子网添加历元补偿配置项功能\n离线地图支持OSM配置以及地图相关界面底图更新\n测站添加只有NtripClient协议是否支持配置GGA\n坐标更新优化，测站上下线重新组网\n数据下载优化\n用户账号到期时间筛选优化\n播发模块积攒逻辑和120s不上传GGA逻辑修改\n格网点首次订阅逻辑修改",
+          "version_type": "正式版",
+          "release_date": "2026-03-26",
+          "is_success": "是",
+          "process_monitor": "测试报告,checklist,发版行事历"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "运营平台",
+          "version_no": "v1.13.0.0-海外环境（日本、亚太、欧洲、土耳其、北美、南美）",
+          "version_desc": "为统一全球版本，和生产环境当前版本的功能保持一致，验证通过",
+          "version_type": "正式版",
+          "release_date": "2026-03-26",
+          "is_success": "是",
+          "process_monitor": "测试报告,checklist,发版行事历"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "PointSky",
+          "version_no": "v4.3.3.2",
+          "version_desc": "星基增强系统\n【构建版本】v4.3.3.2\n【发布环境】\n生产环境（灰度）\n【发布模块】\nswas-engine-encoder\nfrontweb\n【更新内容】\n1. 修复lband编码从拓展流收数时，无法编码快钟的问题\n2. encoder主动更新完好性头信息\n3. 修复RTCM编码轨道钟差BIAS时，iod不一致的问题\n4. 前端添加多语言",
+          "version_type": "hotfix版本",
+          "release_date": "2026-03-27",
+          "is_success": "是",
+          "process_monitor": "测试报告,配置检查,发版行事历,chec"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "PointSky",
+          "version_no": "v4.3.3.2 - 拉美",
+          "version_desc": "星基增强系统\n【构建版本】v4.3.3.2\n【发布环境】\n拉美环境\n【发布模块】\nswas-engine-encoder\nfrontweb\n【更新内容】\n1. 修复lband编码从拓展流收数时，无法编码快钟的问题\n2. encoder主动更新完好性头信息\n3. 修复RTCM编码轨道钟差BIAS时，iod不一致的问题\n4. 前端添加多语言",
+          "version_type": "hotfix版本",
+          "release_date": "2026-03-27",
+          "is_success": "是",
+          "process_monitor": "测试报告,配置检查,发版行事历,chec"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "PointNet海外自运营",
+          "version_no": "v1.3.4.1日本生产",
+          "version_desc": "增加redis组件",
+          "version_type": "正式版",
+          "release_date": "2026-03-30",
+          "is_success": "是",
+          "process_monitor": "配置检查,发版行事历,checklist"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "PointNet海外自运营",
+          "version_no": "v3.3.2.1欧洲生产",
+          "version_desc": "VRS扩容2个节点、broadcast-encode、broadcast扩容一个节点",
+          "version_type": "正式版",
+          "release_date": "2026-03-30",
+          "is_success": "是",
+          "process_monitor": "配置检查,发版行事历,checklist"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "PointSky",
+          "version_no": "v4.4.1.0",
+          "version_desc": "星基增强系统\n【构建版本】v4.4.1.0\n【发布环境】\n预发环境\n【发布模块】\n全量更新\n【更新内容】\n主要特性：\n（1）新增轨道综合模块，从多ftp上下载超快速星历，输出综合后的精密轨道SP3文件；\n（2）支持全球电离层VTEC建模及卫星DCB估计；\n（3）支持缺省广域大气模型及播发；\n（4）优化多个网大气边界及重叠区域格网选择策略；\n（5）PPP-monitor增加水平和高程监控。\n缺陷修复：\n（1）修复单独播发BRDC数据时会断开的问题；\n（2）北斗卫星PRN调整后，北二、北三划分不正确的问题；\n（3）修复ppp监控平面误差问题;\n（4）修复测站较多时获取站信息超时的问题。",
+          "version_type": "正式版",
+          "release_date": "2026-03-30",
+          "is_success": "是",
+          "process_monitor": "测试报告,配置检查,发版行事历,chec"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "PointSky",
+          "version_no": "v4.3.3.2 - 美国",
+          "version_desc": "星基增强系统\n【构建版本】v4.3.3.2\n【发布环境】\n俄罗斯\n【发布模块】\n全量发布\n【更新内容】\n1. 修复lband编码从拓展流收数时，无法编码快钟的问题\n2. encoder主动更新完好性头信息\n3. 前端添加多语言",
+          "version_type": "hotfix版本",
+          "release_date": "2026-03-31",
+          "is_success": "是",
+          "process_monitor": "配置检查,发版行事历,checklist"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "PointSky",
+          "version_no": "v4.3.3.2 - 俄罗斯",
+          "version_desc": "星基增强系统\n【构建版本】v4.3.3.2\n【发布环境】\n俄罗斯\n【发布模块】\n全量发布\n【更新内容】\n1. 修复lband编码从拓展流收数时，无法编码快钟的问题\n2. encoder主动更新完好性头信息\n3. 前端添加多语言",
+          "version_type": "hotfix版本",
+          "release_date": "2026-03-31",
+          "is_success": "是",
+          "process_monitor": "配置检查,发版行事历,checklist"
+        },
+        {
+          "serial_no": null,
+          "business_type": "自运营",
+          "project_name": "PointSky",
+          "version_no": "v4.3.3.2 - 欧洲",
+          "version_desc": "星基增强系统\n【构建版本】v4.3.3.2\n【发布环境】\n俄罗斯\n【发布模块】\n全量发布\n【更新内容】\n1. 修复lband编码从拓展流收数时，无法编码快钟的问题\n2. encoder主动更新完好性头信息\n3. 前端添加多语言",
+          "version_type": "hotfix版本",
+          "release_date": "2026-03-31",
+          "is_success": "是",
+          "process_monitor": "配置检查,发版行事历,checklist"
+        }
+      ]
+    },
+    "market_online": {
+      "total": 11,
+      "closed": 10,
+      "open": 1,
+      "close_rate": 90.9,
+      "severe_count": 1,
+      "severity_dist": {
+        "一般": 8,
+        "严重": 1,
+        "轻微": 1,
+        "运维类": 1
+      },
+      "status_dist": {
+        "正在发布": 6,
+        "挂起不解决": 1,
+        "关闭已解决": 4
+      },
+      "product_dist": {
+        "SWAS增强服务产品": 7,
+        "运营平台": 4
+      },
+      "project_dist": {
+        "CGBAS商业版": 1,
+        "监测自运营": 2,
+        "SWAS自运营维护项目": 4,
+        "运营平台": 4
+      },
+      "type_dist": {
+        "RDM问题": 11
+      },
+      "oper_rdm_total": 9,
+      "oper_included": 4,
+      "oper_excluded": 5,
+      "include_codes": [
+        "YYPT-T270",
+        "YYPT-T272",
+        "YYPT-T303",
+        "YYPT-T320"
+      ],
+      "oper_exclude_category": "数据运维类",
+      "sample": [
+        {
+          "issue_code": "YYPT-T320",
+          "issue_title": "【运营平台】【已复盘】3.21反馈登录页面出现白屏——两群6例反馈，其中2例修复后需切换浏览器或等待8小时缓存自然过期",
+          "product_name": "运营平台",
+          "project_name": "运营平台",
+          "issue_type": "RDM问题",
+          "severity": "一般",
+          "found_version": null,
+          "issue_category": "功能问题",
+          "owner_name": "SHC2104M04058",
+          "expect_close_at": "2026-03-20",
+          "closed_at": "2026-04-01",
+          "issue_status": "关闭已解决",
+          "created_at": "2026-03-30"
+        },
+        {
+          "issue_code": "SWAS_PD-T300",
+          "issue_title": "【PointNet】0326-美国自运营环境8001播发端口外网无法访问",
+          "product_name": "SWAS增强服务产品",
+          "project_name": "SWAS自运营维护项目",
+          "issue_type": "RDM问题",
+          "severity": "一般",
+          "found_version": null,
+          "issue_category": "环境部署类",
+          "owner_name": "SHC2111M04466",
+          "expect_close_at": "2026-03-26",
+          "closed_at": "2026-04-07",
+          "issue_status": "正在发布",
+          "created_at": "2026-03-27"
+        },
+        {
+          "issue_code": "YYPT-T303",
+          "issue_title": "平行世界-SDK打包",
+          "product_name": "运营平台",
+          "project_name": "运营平台",
+          "issue_type": "RDM问题",
+          "severity": "运维类",
+          "found_version": null,
+          "issue_category": "环境部署类",
+          "owner_name": "SHC2207M04777",
+          "expect_close_at": null,
+          "closed_at": "2026-04-01",
+          "issue_status": "关闭已解决",
+          "created_at": "2026-03-24"
+        },
+        {
+          "issue_code": "SWAS_PD-T296",
+          "issue_title": "【国内PointNet】福建沿海地区集体浮动",
+          "product_name": "SWAS增强服务产品",
+          "project_name": "SWAS自运营维护项目",
+          "issue_type": "RDM问题",
+          "severity": "一般",
+          "found_version": null,
+          "issue_category": "算法问题",
+          "owner_name": "SHC2111F04452",
+          "expect_close_at": "2026-03-22",
+          "closed_at": "2026-04-03",
+          "issue_status": "正在发布",
+          "created_at": "2026-03-23"
+        },
+        {
+          "issue_code": "SWAS_PD-T295",
+          "issue_title": "【CGABS-monitor】V1.3.5.1重庆CGABS物联网解算节点，物联网操作无法删除引擎组网。",
+          "product_name": "SWAS增强服务产品",
+          "project_name": "监测自运营",
+          "issue_type": "RDM问题",
+          "severity": "一般",
+          "found_version": null,
+          "issue_category": "功能问题",
+          "owner_name": "SHC2503M06414",
+          "expect_close_at": "2026-05-19",
+          "closed_at": "2026-05-13",
+          "issue_status": "正在发布",
+          "created_at": "2026-03-20"
+        },
+        {
+          "issue_code": "SWAS_PD-T293",
+          "issue_title": "【国内自运营】运维站点重新上线组网后，基线不解算",
+          "product_name": "SWAS增强服务产品",
+          "project_name": "SWAS自运营维护项目",
+          "issue_type": "RDM问题",
+          "severity": "一般",
+          "found_version": null,
+          "issue_category": "功能问题",
+          "owner_name": "SHC1707M02645",
+          "expect_close_at": null,
+          "closed_at": "2026-04-10",
+          "issue_status": "正在发布",
+          "created_at": "2026-03-19"
+        },
+        {
+          "issue_code": "SWAS_PD-T292",
+          "issue_title": "【欧洲自运营】偶现用户收到百公里外单基站数据",
+          "product_name": "SWAS增强服务产品",
+          "project_name": "SWAS自运营维护项目",
+          "issue_type": "RDM问题",
+          "severity": "严重",
+          "found_version": null,
+          "issue_category": "功能问题",
+          "owner_name": "SHC2511M12875",
+          "expect_close_at": null,
+          "closed_at": "2026-04-03",
+          "issue_status": "正在发布",
+          "created_at": "2026-03-19"
+        },
+        {
+          "issue_code": "SWAS_PD-T289",
+          "issue_title": "【CGBAS-monitor-1.3.2.1】cgbas软件3.13日凌晨0点，CGBAS-PORTAL 服务停止运行，导致项目批量离线。我看事件查看器没有记录，日志也没有， 客户要求根本性解决，并给防范措施。",
+          "product_name": "SWAS增强服务产品",
+          "project_name": "监测自运营",
+          "issue_type": "RDM问题",
+          "severity": "一般",
+          "found_version": null,
+          "issue_category": "功能问题",
+          "owner_name": "SHC2107M04320",
+          "expect_close_at": "2026-05-12",
+          "closed_at": null,
+          "issue_status": "挂起不解决",
+          "created_at": "2026-03-13"
+        },
+        {
+          "issue_code": "SWAS_PD-T288",
+          "issue_title": "【CGBAS v1.3.4.1-CORS 】测站数多（MondoPin客户700站）用户差分数据单基站和VRS频繁切换，软件播发出去的差分数据无法使用",
+          "product_name": "SWAS增强服务产品",
+          "project_name": "CGBAS商业版",
+          "issue_type": "RDM问题",
+          "severity": "一般",
+          "found_version": null,
+          "issue_category": "功能问题",
+          "owner_name": "OS240300128",
+          "expect_close_at": "2026-04-29",
+          "closed_at": "2026-05-13",
+          "issue_status": "正在发布",
+          "created_at": "2026-03-05"
+        },
+        {
+          "issue_code": "YYPT-T272",
+          "issue_title": "土耳其一键固定客户无法登陆",
+          "product_name": "运营平台",
+          "project_name": "运营平台",
+          "issue_type": "RDM问题",
+          "severity": "一般",
+          "found_version": null,
+          "issue_category": "功能问题",
+          "owner_name": "SHC2104M04058",
+          "expect_close_at": "2026-03-03",
+          "closed_at": "2026-03-06",
+          "issue_status": "关闭已解决",
+          "created_at": "2026-03-04"
+        },
+        {
+          "issue_code": "YYPT-T270",
+          "issue_title": "4229163查询登录日志的后面页数一直报错",
+          "product_name": "运营平台",
+          "project_name": "运营平台",
+          "issue_type": "RDM问题",
+          "severity": "轻微",
+          "found_version": null,
+          "issue_category": "性能问题",
+          "owner_name": "SHC2104M04058",
+          "expect_close_at": null,
+          "closed_at": "2026-03-25",
+          "issue_status": "关闭已解决",
+          "created_at": "2026-03-04"
+        }
+      ]
+    },
+    "market_offline": {
+      "total": 6,
+      "unclosed_count": 0,
+      "product_dist": {
+        "农业": 6
+      },
+      "region_dist": {
+        "中国": 6
+      },
+      "domain_dist": {
+        "网络问题": 1,
+        "测站问题": 2,
+        "固件问题": 1,
+        "其他": 2
+      },
+      "progress_dist": {
+        "已关闭": 6
+      },
+      "sample": [
+        {
+          "offline_issue_id": 1924,
+          "device_sn": "110TS02373900146",
+          "feedback_date": "2026-03-28",
+          "reporter_name": null,
+          "region_name": "中国",
+          "product_name": "农业",
+          "project_name": "PointNet",
+          "domain_name": "其他",
+          "issue_desc": "周围设备全没信号了",
+          "progress_status": "已关闭"
+        },
+        {
+          "offline_issue_id": 1923,
+          "device_sn": "110TS01377902553",
+          "feedback_date": "2026-03-26",
+          "reporter_name": null,
+          "region_name": "中国",
+          "product_name": "农业",
+          "project_name": "PointNet",
+          "domain_name": "其他",
+          "issue_desc": "麦盖提附近最近有好多那个交接行调不出来的，能不能帮忙看一下附近的基站有没有问题？",
+          "progress_status": "已关闭"
+        },
+        {
+          "offline_issue_id": 1921,
+          "device_sn": "3375425",
+          "feedback_date": "2026-03-23",
+          "reporter_name": null,
+          "region_name": "中国",
+          "product_name": "农业",
+          "project_name": "PointNet",
+          "domain_name": "测站问题",
+          "issue_desc": "开封大面积不固定",
+          "progress_status": "已关闭"
+        },
+        {
+          "offline_issue_id": 1922,
+          "device_sn": "4448976/4568035",
+          "feedback_date": "2026-03-23",
+          "reporter_name": null,
+          "region_name": "中国",
+          "product_name": "农业",
+          "project_name": "PointNet",
+          "domain_name": "固件问题",
+          "issue_desc": "4448976，在佳木斯\n这个设备，早上连不了一键固定，重启五六次之后好了\n4568035，在张家口",
+          "progress_status": "已关闭"
+        },
+        {
+          "offline_issue_id": 1920,
+          "device_sn": "110TS02373700086",
+          "feedback_date": "2026-03-12",
+          "reporter_name": null,
+          "region_name": "中国",
+          "product_name": "农业",
+          "project_name": "PointNet",
+          "domain_name": "测站问题",
+          "issue_desc": "主站距离远",
+          "progress_status": "已关闭"
+        },
+        {
+          "offline_issue_id": 1919,
+          "device_sn": "110TS02375800489",
+          "feedback_date": "2026-03-05",
+          "reporter_name": null,
+          "region_name": "中国",
+          "product_name": "农业",
+          "project_name": "PointNet",
+          "domain_name": "网络问题",
+          "issue_desc": "掉线",
+          "progress_status": "已关闭"
+        }
+      ],
+      "unclosed": []
+    },
+    "audit": {
+      "total": 8,
+      "closed": 8,
+      "open": 0,
+      "overdue": 0,
+      "close_rate": 100.0,
+      "status_dist": {
+        "已关闭": 8
+      },
+      "project_dist": {
+        "地基": 4,
+        "Point X": 1,
+        "运营平台": 1,
+        "星基": 2
+      },
+      "type_dist": {
+        "执行不充分": 2,
+        "其他": 3,
+        "不按流程/规定执行": 3
+      },
+      "stage_dist": {
+        "测试方案&用例评审": 1,
+        "其他": 2,
+        "提测单": 2,
+        "软件发版": 3
+      },
+      "detail": [
+        {
+          "project_name": "地基",
+          "version_or_sprint": "V3.3.3",
+          "stage_name": "测试方案&用例评审",
+          "issue_type": "执行不充分",
+          "owner_name": "张勇（已离职）\n于淑婉处理",
+          "expected_fix_date": "2026-03-13",
+          "issue_desc": "查“【功能需求】PointNet自运营软件扩展坐标系、接收机、天线等字典支持增删改”发现软件增加“字典管理”模块，需求中描述字典管理页面 去掉“内置”这个状态， 但是实际测试环境软件有这个“内置”字段，经沟通确认，后续增加了 “内置”功能，但没有补充对应的测试用例。",
+          "issue_status": "已关闭",
+          "actual_fix_date": "2026-03-13"
+        },
+        {
+          "project_name": "地基",
+          "version_or_sprint": "V3.3.3",
+          "stage_name": "其他",
+          "issue_type": "其他",
+          "owner_name": "张勇（已离职）\n于淑婉处理",
+          "expected_fix_date": "2026-03-13",
+          "issue_desc": "测试文档【地基业务-新功能-字典介绍】中，“3详细统计”的界面“是否内置”应该是根据字典项名来判断的（内置的意思是系统原来有的，后面用户加的都是非内置），而不是用字典代码区分，为了避免混淆，建议在文档中增加内置的字典关系描述，因为没有这个模块的详细介绍。",
+          "issue_status": "已关闭",
+          "actual_fix_date": "2026-03-13"
+        },
+        {
+          "project_name": "地基",
+          "version_or_sprint": "V3.3.3",
+          "stage_name": "提测单",
+          "issue_type": "执行不充分",
+          "owner_name": null,
+          "expected_fix_date": "2026-03-17",
+          "issue_desc": "这几条提测单中，没有填写是否完成开发冒烟测试，请补充",
+          "issue_status": "已关闭",
+          "actual_fix_date": "2026-03-16"
+        },
+        {
+          "project_name": "Point X",
+          "version_or_sprint": "-",
+          "stage_name": "其他",
+          "issue_type": "其他",
+          "owner_name": "张超",
+          "expected_fix_date": "2026-03-12",
+          "issue_desc": "PointX的部分软件 ，开发阶段的迭代冒烟测试结果不明显， 在提测单中有这个字段， 提测单关闭后，有的填写了结果，有的没有填写， 要求做成必填字段。并在每次审计时检查。",
+          "issue_status": "已关闭",
+          "actual_fix_date": "2026-03-12"
+        },
+        {
+          "project_name": "地基",
+          "version_or_sprint": "V3.3.3",
+          "stage_name": "软件发版",
+          "issue_type": "不按流程/规定执行",
+          "owner_name": "张东、沈磊",
+          "expected_fix_date": "2026-03-27",
+          "issue_desc": "3月19日地基美国环境发版，出现运维部署问题2项，①部署中间件XXLjob未自检通过，就开始下行工作，导致发版之后星历无数据（测试验证发现）；②未依据发版行事历执行数据平台部署。上述操作严重影响发版时长及国外环境的数据（暂无客户）。\n要求： 运维团队组织项目成员进行复盘。",
+          "issue_status": "已关闭",
+          "actual_fix_date": "2026-03-27"
+        },
+        {
+          "project_name": "运营平台",
+          "version_or_sprint": "1.13.0",
+          "stage_name": "软件发版",
+          "issue_type": "其他",
+          "owner_name": "张东、沈磊",
+          "expected_fix_date": "2026-03-27",
+          "issue_desc": "3月19日运营平台发版国内正式环境，运维的“admin-market-servic”服务（测试支付专用）配置过程中人为操作失误，粘贴代码重复，导致测试用户不能用一分钱下单，对客户没有影响。\n要求： 运维团队组织项目成员进行复盘。",
+          "issue_status": "已关闭",
+          "actual_fix_date": "2026-03-27"
+        },
+        {
+          "project_name": "星基",
+          "version_or_sprint": "V4.4.1",
+          "stage_name": "提测单",
+          "issue_type": "不按流程/规定执行",
+          "owner_name": "龚子玮",
+          "expected_fix_date": "2026-03-31",
+          "issue_desc": "查【PointSky】【4.4.1.0】大气缺省模型以及播发&&局域大气及OSR优化选点提测单，发现 ①“开发冒烟结果”字段未填写，查对应的冒烟测试用例，开发也未执行（多条），如：用例【ATM_Sha_VTEC_引擎启动_解算出结果】②提测单的CodeReview 结果也不填写。注：其他提测单也有类似情况；\n要求：开发组内宣贯提测流程及表单填写方法；",
+          "issue_status": "已关闭",
+          "actual_fix_date": "2026-03-31"
+        },
+        {
+          "project_name": "星基",
+          "version_or_sprint": "V4.4.1",
+          "stage_name": "软件发版",
+          "issue_type": "不按流程/规定执行",
+          "owner_name": "林英宗",
+          "expected_fix_date": "2026-03-30",
+          "issue_desc": "上周六 星基V4.4.1软件发版时，发现算法库“libSWAS_ORBCOMB。so”库编译完了，但是没有推到git上，直到发版时也没操作，导致发版过程阻塞，而且周六git库还有问题，最后周一才发版。",
+          "issue_status": "已关闭",
+          "actual_fix_date": "2026-03-30"
+        }
+      ]
+    },
+    "project_mgmt": {
+      "total": 379,
+      "status_dist": {
+        "已完成": 337,
+        "已关闭": 19,
+        "关闭": 1,
+        "进行中": 6,
+        "待办": 8,
+        "打开": 5,
+        "待开发": 1,
+        "异常关闭": 2
+      },
+      "type_dist": {
+        "用户故事": 52,
+        "任务": 326,
+        "特性": 1
+      },
+      "source_dist": {
+        "(空)": 378,
+        "临时插入任务": 1
+      },
+      "owner_dist": {
+        "王泉": 38,
+        "沈磊1": 29,
+        "毛文鑫": 21,
+        "张东": 20,
+        "艾庆华": 19,
+        "张小康": 17,
+        "卢楠楠": 17,
+        "姚文瑄": 17,
+        "于淑婉": 16,
+        "闫政学": 15
+      },
+      "project_dist": {
+        "SWAS自运营维护项目": 118,
+        "CGBAS商业版": 35,
+        "运营平台": 170,
+        "SWAS星基敏捷项目": 42,
+        "SWAS自运营维护项目-新": 14
+      },
+      "total_workload": 2912.6,
+      "temp_count": 1,
+      "temp_workload": 8.0,
+      "overdue": 76,
+      "overdue_by_owner": {
+        "王泉": 13,
+        "沈磊1": 12,
+        "陈聪聪": 6,
+        "张东": 5,
+        "符秀香": 5,
+        "毛文鑫": 5,
+        "郭迁": 5,
+        "闫政学": 4,
+        "刘振": 3,
+        "卢楠楠": 3
+      },
+      "project_compare": [
+        {
+          "name": "运营平台",
+          "total": 170,
+          "temp_task": 0,
+          "overdue": 53,
+          "total_workload": 934.0,
+          "temp_workload": 0,
+          "done": 139
+        },
+        {
+          "name": "SWAS自运营维护项目",
+          "total": 118,
+          "temp_task": 0,
+          "overdue": 14,
+          "total_workload": 1094.5,
+          "temp_workload": 0,
+          "done": 117
+        },
+        {
+          "name": "SWAS星基敏捷项目",
+          "total": 42,
+          "temp_task": 0,
+          "overdue": 1,
+          "total_workload": 245.0,
+          "temp_workload": 0,
+          "done": 37
+        },
+        {
+          "name": "CGBAS商业版",
+          "total": 35,
+          "temp_task": 0,
+          "overdue": 1,
+          "total_workload": 333.1,
+          "temp_workload": 0,
+          "done": 32
+        },
+        {
+          "name": "SWAS自运营维护项目-新",
+          "total": 14,
+          "temp_task": 1,
+          "overdue": 7,
+          "total_workload": 306.0,
+          "temp_workload": 8.0,
+          "done": 12
+        }
+      ],
+      "by_project": [
+        {
+          "name": "运营平台",
+          "total": 170,
+          "done": 139,
+          "temp_task": 0,
+          "overdue": 53,
+          "total_workload": 934.0,
+          "temp_workload": 0,
+          "status_dist": {
+            "已完成": 139,
+            "已关闭": 11,
+            "待办": 7,
+            "进行中": 6,
+            "打开": 5,
+            "待开发": 1,
+            "异常关闭": 1
+          },
+          "type_dist": {
+            "任务": 153,
+            "用户故事": 16,
+            "特性": 1
+          },
+          "source_dist": {
+            "未填写": 170
+          }
+        },
+        {
+          "name": "SWAS自运营维护项目",
+          "total": 118,
+          "done": 117,
+          "temp_task": 0,
+          "overdue": 14,
+          "total_workload": 1094.5,
+          "temp_workload": 0,
+          "status_dist": {
+            "已完成": 117,
+            "已关闭": 1
+          },
+          "type_dist": {
+            "任务": 100,
+            "用户故事": 18
+          },
+          "source_dist": {
+            "未填写": 118
+          }
+        },
+        {
+          "name": "SWAS星基敏捷项目",
+          "total": 42,
+          "done": 37,
+          "temp_task": 0,
+          "overdue": 1,
+          "total_workload": 245.0,
+          "temp_workload": 0,
+          "status_dist": {
+            "已完成": 37,
+            "已关闭": 5
+          },
+          "type_dist": {
+            "任务": 36,
+            "用户故事": 6
+          },
+          "source_dist": {
+            "未填写": 42
+          }
+        },
+        {
+          "name": "CGBAS商业版",
+          "total": 35,
+          "done": 32,
+          "temp_task": 0,
+          "overdue": 1,
+          "total_workload": 333.1,
+          "temp_workload": 0,
+          "status_dist": {
+            "已完成": 32,
+            "已关闭": 2,
+            "关闭": 1
+          },
+          "type_dist": {
+            "任务": 24,
+            "用户故事": 11
+          },
+          "source_dist": {
+            "未填写": 35
+          }
+        },
+        {
+          "name": "SWAS自运营维护项目-新",
+          "total": 14,
+          "done": 12,
+          "temp_task": 1,
+          "overdue": 7,
+          "total_workload": 306.0,
+          "temp_workload": 8.0,
+          "status_dist": {
+            "已完成": 12,
+            "待办": 1,
+            "异常关闭": 1
+          },
+          "type_dist": {
+            "任务": 13,
+            "用户故事": 1
+          },
+          "source_dist": {
+            "未填写": 13,
+            "临时插入任务": 1
+          }
+        }
+      ],
+      "unfinished_count": 20,
+      "detail": [
+        {
+          "item_id": 175728,
+          "item_code": "SWASADMIN-5055",
+          "project_name": "运营平台",
+          "folder_name": "Sprint 39",
+          "item_type": "任务",
+          "item_title": "海外短信签名确认",
+          "item_status": "待办",
+          "owner_name": "沈磊1",
+          "planned_finish_time": null,
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-31",
+          "sprint_name": "Sprint 39",
+          "priority_name": null,
+          "work_source": null,
+          "start_time": null,
+          "registered_workload": null
+        },
+        {
+          "item_id": 175714,
+          "item_code": "SWASADMIN-5037",
+          "project_name": "运营平台",
+          "folder_name": "Sprint 40",
+          "item_type": "任务",
+          "item_title": "运营平台下线日志，转移到完好性。登录日志永久、GGA短期",
+          "item_status": "待办",
+          "owner_name": "黄宇君",
+          "planned_finish_time": null,
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-26",
+          "sprint_name": "Sprint 40",
+          "priority_name": "较低",
+          "work_source": null,
+          "start_time": null,
+          "registered_workload": null
+        },
+        {
+          "item_id": 175700,
+          "item_code": "SWASADMIN-5023",
+          "project_name": "运营平台",
+          "folder_name": "Sprint 40",
+          "item_type": "任务",
+          "item_title": "PointSDK DNS 解析问题复盘",
+          "item_status": "进行中",
+          "owner_name": "吴成稀",
+          "planned_finish_time": "2026-05-27",
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-24",
+          "sprint_name": "Sprint 40",
+          "priority_name": "普通",
+          "work_source": null,
+          "start_time": null,
+          "registered_workload": "4"
+        },
+        {
+          "item_id": 175699,
+          "item_code": "SWASADMIN-5021",
+          "project_name": "运营平台",
+          "folder_name": "Sprint 40",
+          "item_type": "任务",
+          "item_title": "PointSDK全链路 主键不对齐",
+          "item_status": "进行中",
+          "owner_name": "王泉",
+          "planned_finish_time": "2026-04-29",
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-24",
+          "sprint_name": "Sprint 40",
+          "priority_name": "较高",
+          "work_source": null,
+          "start_time": null,
+          "registered_workload": null
+        },
+        {
+          "item_id": 175697,
+          "item_code": "SWASADMIN-5019",
+          "project_name": "运营平台",
+          "folder_name": "Sprint 39",
+          "item_type": "任务",
+          "item_title": "外置账号领用流程确认",
+          "item_status": "待办",
+          "owner_name": "黄宇君",
+          "planned_finish_time": "2026-12-31",
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-24",
+          "sprint_name": "Sprint 39",
+          "priority_name": "普通",
+          "work_source": null,
+          "start_time": null,
+          "registered_workload": null
+        },
+        {
+          "item_id": 175672,
+          "item_code": "SWASADMIN-4994",
+          "project_name": "运营平台",
+          "folder_name": "Sprint 39",
+          "item_type": "用户故事",
+          "item_title": "业务运维",
+          "item_status": "打开",
+          "owner_name": "王泉",
+          "planned_finish_time": "2026-04-02",
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-22",
+          "sprint_name": "Sprint 39",
+          "priority_name": "普通",
+          "work_source": null,
+          "start_time": null,
+          "registered_workload": null
+        },
+        {
+          "item_id": 175670,
+          "item_code": "SWASADMIN-4992",
+          "project_name": "运营平台",
+          "folder_name": "Sprint 40",
+          "item_type": "任务",
+          "item_title": "【控制台】全球订单+全球账号 需求导入-80%",
+          "item_status": "进行中",
+          "owner_name": "黄宇君",
+          "planned_finish_time": "2026-04-02",
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-22",
+          "sprint_name": "Sprint 40",
+          "priority_name": "普通",
+          "work_source": null,
+          "start_time": null,
+          "registered_workload": "9"
+        },
+        {
+          "item_id": 175663,
+          "item_code": "SWASADMIN-4985",
+          "project_name": "运营平台",
+          "folder_name": "Sprint 40",
+          "item_type": "用户故事",
+          "item_title": "方案及文档",
+          "item_status": "打开",
+          "owner_name": "陈聪聪",
+          "planned_finish_time": "2026-04-02",
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-22",
+          "sprint_name": "Sprint 40",
+          "priority_name": "普通",
+          "work_source": null,
+          "start_time": "2026-03-22",
+          "registered_workload": null
+        },
+        {
+          "item_id": 175652,
+          "item_code": "SWASADMIN-4974",
+          "project_name": "运营平台",
+          "folder_name": "SWASADMIN-1.13.1.0",
+          "item_type": "特性",
+          "item_title": "Sprint39",
+          "item_status": "待开发",
+          "owner_name": "陈聪聪",
+          "planned_finish_time": "2026-04-02",
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-22",
+          "sprint_name": null,
+          "priority_name": "最高",
+          "work_source": null,
+          "start_time": "2026-03-22",
+          "registered_workload": null
+        },
+        {
+          "item_id": 175644,
+          "item_code": "SWASADMIN-4947",
+          "project_name": "运营平台",
+          "folder_name": "Sprint 39",
+          "item_type": "任务",
+          "item_title": "跟跃总确认生产数据。20%",
+          "item_status": "进行中",
+          "owner_name": "王泉",
+          "planned_finish_time": "2026-03-18",
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-16",
+          "sprint_name": "Sprint 39",
+          "priority_name": "最高",
+          "work_source": null,
+          "start_time": null,
+          "registered_workload": "1"
+        },
+        {
+          "item_id": 175641,
+          "item_code": "SWASADMIN-4942",
+          "project_name": "运营平台",
+          "folder_name": "SWASADMIN-1.13.1.0",
+          "item_type": "用户故事",
+          "item_title": "PointSDK 挂载点-压缩电文",
+          "item_status": "打开",
+          "owner_name": "王泉",
+          "planned_finish_time": "2026-03-19",
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-13",
+          "sprint_name": null,
+          "priority_name": "最高",
+          "work_source": null,
+          "start_time": "2026-03-15",
+          "registered_workload": null
+        },
+        {
+          "item_id": 175640,
+          "item_code": "SWASADMIN-4940",
+          "project_name": "运营平台",
+          "folder_name": null,
+          "item_type": "任务",
+          "item_title": "H5 一键固定续费 白名单调用逻辑修改",
+          "item_status": "待办",
+          "owner_name": "卢楠楠",
+          "planned_finish_time": "2026-04-02",
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-13",
+          "sprint_name": null,
+          "priority_name": null,
+          "work_source": null,
+          "start_time": null,
+          "registered_workload": null
+        },
+        {
+          "item_id": 175633,
+          "item_code": "SWASADMIN-4930",
+          "project_name": "运营平台",
+          "folder_name": null,
+          "item_type": "任务",
+          "item_title": "统一日志配置-暂不区分环境  SIT:  生产：",
+          "item_status": "待办",
+          "owner_name": "王泉",
+          "planned_finish_time": "2026-04-02",
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-12",
+          "sprint_name": null,
+          "priority_name": null,
+          "work_source": null,
+          "start_time": null,
+          "registered_workload": null
+        },
+        {
+          "item_id": 175632,
+          "item_code": "SWASADMIN-4929",
+          "project_name": "运营平台",
+          "folder_name": "TBD（勿删）",
+          "item_type": "用户故事",
+          "item_title": "2026 跟踪任务",
+          "item_status": "打开",
+          "owner_name": "王泉",
+          "planned_finish_time": null,
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-12",
+          "sprint_name": null,
+          "priority_name": "较高",
+          "work_source": null,
+          "start_time": null,
+          "registered_workload": null
+        },
+        {
+          "item_id": 177275,
+          "item_code": "SWASADMINDEMO-243",
+          "project_name": "SWAS自运营维护项目-新",
+          "folder_name": "Sprint 87",
+          "item_type": "任务",
+          "item_title": "【0%】【计划】【稳定性】业务告警收敛-分级 下周",
+          "item_status": "待办",
+          "owner_name": "邹振鹏",
+          "planned_finish_time": "2026-03-31",
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-06",
+          "sprint_name": "Sprint 87",
+          "priority_name": "较高",
+          "work_source": null,
+          "start_time": null,
+          "registered_workload": null
+        },
+        {
+          "item_id": 175593,
+          "item_code": "SWASADMIN-4885",
+          "project_name": "运营平台",
+          "folder_name": "SWASADMIN-1.13.1.0",
+          "item_type": "用户故事",
+          "item_title": "PointSDK",
+          "item_status": "打开",
+          "owner_name": "陈聪聪",
+          "planned_finish_time": "2026-03-19",
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-05",
+          "sprint_name": null,
+          "priority_name": "较高",
+          "work_source": null,
+          "start_time": "2026-03-05",
+          "registered_workload": null
+        },
+        {
+          "item_id": 175590,
+          "item_code": "SWASADMIN-4882",
+          "project_name": "运营平台",
+          "folder_name": "Sprint 40",
+          "item_type": "任务",
+          "item_title": "【暂停】一键固定预鉴权、鉴权内网压测",
+          "item_status": "待办",
+          "owner_name": "刘振",
+          "planned_finish_time": "2026-03-27",
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-04",
+          "sprint_name": "Sprint 40",
+          "priority_name": "较低",
+          "work_source": null,
+          "start_time": "2026-03-03",
+          "registered_workload": null
+        },
+        {
+          "item_id": 175588,
+          "item_code": "SWASADMIN-4880",
+          "project_name": "运营平台",
+          "folder_name": null,
+          "item_type": "任务",
+          "item_title": "方案设计",
+          "item_status": "待办",
+          "owner_name": "王泉",
+          "planned_finish_time": "2026-03-05",
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-04",
+          "sprint_name": null,
+          "priority_name": "较高",
+          "work_source": null,
+          "start_time": "2026-03-04",
+          "registered_workload": "4"
+        },
+        {
+          "item_id": 175587,
+          "item_code": "SWASADMIN-4879",
+          "project_name": "运营平台",
+          "folder_name": null,
+          "item_type": "任务",
+          "item_title": "需求澄清",
+          "item_status": "进行中",
+          "owner_name": "陈聪聪",
+          "planned_finish_time": "2026-03-06",
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-04",
+          "sprint_name": null,
+          "priority_name": "普通",
+          "work_source": null,
+          "start_time": "2026-03-04",
+          "registered_workload": null
+        },
+        {
+          "item_id": 175575,
+          "item_code": "SWASADMIN-4867",
+          "project_name": "运营平台",
+          "folder_name": "Sprint 40",
+          "item_type": "任务",
+          "item_title": "云基站 出网从单机改为ELB-50%【暂时不做】",
+          "item_status": "进行中",
+          "owner_name": "王泉",
+          "planned_finish_time": "2026-04-02",
+          "actual_finish_time": null,
+          "is_temp_task": 0,
+          "created_at": "2026-03-03",
+          "sprint_name": "Sprint 40",
+          "priority_name": "普通",
+          "work_source": null,
+          "start_time": "2026-03-18",
+          "registered_workload": null
+        }
+      ]
+    }
+  }
+}

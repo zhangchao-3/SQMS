@@ -13,6 +13,7 @@ from app.api.market import router as market_router
 from app.api.audit import router as audit_router
 from app.api.report import router as report_router
 from app.api.ai import router as ai_router
+from app.api.system import router as system_router
 
 api_router = APIRouter()
 api_router.include_router(health_router)
@@ -25,3 +26,4 @@ api_router.include_router(market_router)
 api_router.include_router(audit_router)
 api_router.include_router(report_router)
 api_router.include_router(ai_router)
+api_router.include_router(system_router)

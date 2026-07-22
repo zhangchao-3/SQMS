@@ -30,7 +30,7 @@ def _count_workdays(start: date, end: date) -> int:
     return count
 
 
-def _parse_dt(val):
+def _parse_dt(val, is_end=False):
     if val is None:
         return None
     if isinstance(val, (int, float)):
@@ -38,7 +38,10 @@ def _parse_dt(val):
     if isinstance(val, str):
         for fmt in ("%Y-%m-%dT%H:%M:%S.%fZ", "%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
             try:
-                return datetime.strptime(val, fmt)
+                dt = datetime.strptime(val, fmt)
+                if is_end and fmt == "%Y-%m-%d":
+                    dt = dt.replace(hour=23, minute=59, second=59, microsecond=999999)
+                return dt
             except ValueError:
                 continue
     return None
@@ -320,7 +323,7 @@ def _build_workitem_query(
         if start_dt:
             stmt = stmt.where(QmWorkItemSnapshot.created_at >= start_dt)
     if created_at_end:
-        end_dt = _parse_dt(created_at_end)
+        end_dt = _parse_dt(created_at_end, is_end=True)
         if end_dt:
             stmt = stmt.where(QmWorkItemSnapshot.created_at <= end_dt)
     if overdue_only:
@@ -525,7 +528,7 @@ def workitem_stats_by_project(
         if start_dt:
             stmt = stmt.where(QmWorkItemSnapshot.created_at >= start_dt)
     if created_at_end:
-        end_dt = _parse_dt(created_at_end)
+        end_dt = _parse_dt(created_at_end, is_end=True)
         if end_dt:
             stmt = stmt.where(QmWorkItemSnapshot.created_at <= end_dt)
     if item_type:

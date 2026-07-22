@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "month": "2026-12",
+    "month_label": "2026年12月",
+    "month_short": "12月",
+    "period_start": "2026-12-01",
+    "period_end": "2026-12-31",
+    "generated_date": "2026-07-21",
+    "source": "SQMS MySQL (sqms_dev)"
+  },
+  "modules": {
+    "defect": {
+      "total": 0,
+      "raw_total": 0,
+      "excluded_count": 0,
+      "excluded_breakdown": {},
+      "closed": 0,
+      "open": 0,
+      "close_rate": 0.0,
+      "severe_count": 0,
+      "severe_levels": [],
+      "severity_dist": {},
+      "status_dist": {},
+      "module_dist": {},
+      "owner_dist": {},
+      "project_dist": {},
+      "by_project": [],
+      "sample": []
+    },
+    "release": {
+      "total": 0,
+      "success": 0,
+      "fail": 0,
+      "success_rate": 0.0,
+      "version_type_dist": {},
+      "project_dist": {},
+      "detail": []
+    },
+    "market_online": {
+      "total": 0,
+      "closed": 0,
+      "open": 0,
+      "close_rate": 0.0,
+      "severe_count": 0,
+      "severity_dist": {},
+      "status_dist": {},
+      "product_dist": {},
+      "project_dist": {},
+      "type_dist": {},
+      "oper_rdm_total": 0,
+      "oper_included": 0,
+      "oper_excluded": 0,
+      "include_codes": [],
+      "oper_exclude_category": "数据运维类",
+      "sample": []
+    },
+    "market_offline": {
+      "total": 0,
+      "unclosed_count": 0,
+      "product_dist": {},
+      "region_dist": {},
+      "domain_dist": {},
+      "progress_dist": {},
+      "sample": [],
+      "unclosed": []
+    },
+    "audit": {
+      "total": 0,
+      "closed": 0,
+      "open": 0,
+      "overdue": 0,
+      "close_rate": 0.0,
+      "status_dist": {},
+      "project_dist": {},
+      "type_dist": {},
+      "stage_dist": {},
+      "detail": []
+    },
+    "project_mgmt": {
+      "total": 0,
+      "status_dist": {},
+      "type_dist": {},
+      "source_dist": {},
+      "owner_dist": {},
+      "project_dist": {},
+      "total_workload": 0,
+      "temp_count": 0,
+      "temp_workload": 0,
+      "overdue": 0,
+      "overdue_by_owner": {},
+      "project_compare": [],
+      "by_project": [],
+      "unfinished_count": 0,
+      "detail": []
+    }
+  }
+}

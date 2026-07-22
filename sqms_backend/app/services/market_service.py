@@ -2,7 +2,6 @@
 
 import io
 import logging
-import shutil
 from datetime import date, datetime
 from pathlib import Path
 from uuid import uuid4
@@ -659,6 +658,7 @@ def _build_offline_query(
     keyword: str | None = None,
     feedback_date_start: str | None = None,
     feedback_date_end: str | None = None,
+    date_op: str | None = None,       # gt/lt/gte/lte/eq/between
 ):
     stmt = select(QmMarketOfflineIssue).where(QmMarketOfflineIssue.deleted_flag == 0)
     if product_name:
@@ -674,9 +674,19 @@ def _build_offline_query(
             (QmMarketOfflineIssue.issue_desc.contains(keyword))
             | (QmMarketOfflineIssue.device_sn.contains(keyword))
         )
-    if feedback_date_start:
+    # 根据操作符选择比较运算符，严格排除空日期
+    if feedback_date_start and date_op and date_op in ('gt',):
+        # > 严格大于（不含边界值）
+        stmt = stmt.where(QmMarketOfflineIssue.feedback_date > feedback_date_start)
+    elif feedback_date_start and (not date_op or date_op in ('gte', 'between')):
+        # >= 大于等于（默认兼容行为）
         stmt = stmt.where(QmMarketOfflineIssue.feedback_date >= feedback_date_start)
-    if feedback_date_end:
+
+    if feedback_date_end and date_op and date_op in ('lt',):
+        # < 严格小于（不含边界值）
+        stmt = stmt.where(QmMarketOfflineIssue.feedback_date < feedback_date_end)
+    elif feedback_date_end and (not date_op or date_op in ('lte', 'between')):
+        # <= 小于等于（默认兼容行为）
         stmt = stmt.where(QmMarketOfflineIssue.feedback_date <= feedback_date_end)
     return stmt
 
@@ -693,6 +703,7 @@ def list_offline_issues(
     keyword: str | None = None,
     feedback_date_start: str | None = None,
     feedback_date_end: str | None = None,
+    date_op: str | None = None,
 ):
     base = _build_offline_query(
         product_name=product_name,
@@ -702,6 +713,7 @@ def list_offline_issues(
         keyword=keyword,
         feedback_date_start=feedback_date_start,
         feedback_date_end=feedback_date_end,
+        date_op=date_op,
     )
     total = db.scalar(select(func.count()).select_from(base.subquery())) or 0
     rows = db.execute(
@@ -763,6 +775,18 @@ def delete_offline_issue(db: Session, offline_issue_id: int):
         db.rollback()
         raise
     return {"success": True}
+
+
+def delete_all_offline_issues(db: Session):
+    """软删除全部线下反馈问题数据。"""
+    from sqlalchemy import update
+    db.execute(
+        update(QmMarketOfflineIssue)
+        .where(QmMarketOfflineIssue.deleted_flag == 0)
+        .values(deleted_flag=1)
+    )
+    db.commit()
+    return {"success": True, "message": "全部线下反馈数据已删除"}
 
 
 def list_offline_attachments(db: Session, offline_issue_id: int):
@@ -839,12 +863,18 @@ def offline_issue_stats(
     project_name: str | None = None,
     domain_name: str | None = None,
     progress_status: str | None = None,
+    feedback_date_start: str | None = None,
+    feedback_date_end: str | None = None,
+    date_op: str | None = None,
 ):
     base = _build_offline_query(
         product_name=product_name,
         project_name=project_name,
         domain_name=domain_name,
         progress_status=progress_status,
+        feedback_date_start=feedback_date_start,
+        feedback_date_end=feedback_date_end,
+        date_op=date_op,
     )
     where_clause = base.whereclause
     total = db.scalar(select(func.count()).select_from(base.subquery())) or 0
@@ -903,13 +933,12 @@ def export_offline_issues_to_excel(
 
 
 def import_offline_issues_from_excel(db: Session, file_bytes: bytes, default_user: str) -> dict:
-    """从 Excel/CSV 导入线下反馈问题。"""
+    """从 Excel/CSV 导入线下反馈问题。支持文件内去重 + 关键字段部分匹配去重。"""
     logger = logging.getLogger("sqms")
     logger.info("导入API收到文件，大小: %d bytes", len(file_bytes))
     
     ws = _open_worksheet(file_bytes)
     if ws is None:
-        # 保存文件到临时目录用于调试（使用UUID避免覆盖）
         import os
         from datetime import datetime as _dt
         debug_dir = os.path.join(os.path.dirname(__file__), '..', '..', 'uploads', 'debug')
@@ -920,18 +949,13 @@ def import_offline_issues_from_excel(db: Session, file_bytes: bytes, default_use
         debug_path = os.path.join(debug_dir, f'failed_{ts}_{uid}_{len(file_bytes)}b.bin')
         with open(debug_path, 'wb') as f:
             f.write(file_bytes)
-        logger.error("文件解析失败，已保存到 %s (实际大小: %d bytes)", debug_path, os.path.getsize(debug_path))
+        logger.error("文件解析失败，已保存到 %s", debug_path)
         
-        # 检测具体格式给出更精确的提示
         header_hex = file_bytes[:4].hex() if len(file_bytes) >= 4 else ''
         if file_bytes[:12] == b'%TSD-Header-':
             raise BadRequestException(
                 "文件格式不兼容。检测到您使用的是 WPS 私有格式（.et），系统仅支持标准 Excel 格式。\n"
-                "请按以下步骤操作：\n"
-                "1. 用 WPS 打开该文件\n"
-                "2. 点击【文件】→【另存为】\n"
-                "3. 文件类型选择【Excel 工作簿 (.xlsx)】\n"
-                "4. 保存后重新上传该 .xlsx 文件"
+                "请用 WPS 打开后【另存为】→【Excel 工作簿 (.xlsx)】再重新上传。"
             )
         else:
             raise BadRequestException(
@@ -947,27 +971,75 @@ def import_offline_issues_from_excel(db: Session, file_bytes: bytes, default_use
     if not normalized_headers:
         raise BadRequestException("Excel 文件第一行为空，无法导入")
 
-    created = 0
-    updated = 0
-    skipped = 0
-    errors = []
+    # 按列名匹配（支持多种写法），返回列索引
+    _HEADER_ALIAS = {
+        "device_sn": ["设备sn", "设备序列号", "序列号", "sn", "device_sn", "device sn", "设备SN"],
+        "controller_sn": ["控制器sn", "控制器序列号", "控制器sn", "controller_sn", "controller sn", "控制器SN"],
+        "feedback_date": ["反馈日期", "日期", "feedback_date", "feedback date", "反馈时间"],
+        "reporter_name": ["反馈人", "反馈人员", "reporter_name", "reporter name", "报告人"],
+        "region_name": ["区域", "地区", "region_name", "region name", "所属区域"],
+        "product_name": ["产品", "产品名称", "product_name", "product name"],
+        "project_name": ["项目", "所属项目", "项目名称", "project_name", "project name"],
+        "issue_desc": ["问题描述", "问题内容", "描述", "issue_desc", "issue desc", "问题详情"],
+        "root_cause": ["问题根因", "根因", "root_cause", "root cause", "原因"],
+        "domain_name": ["问题领域", "领域", "domain_name", "domain name", "分类"],
+        "progress_status": ["进展状态", "状态", "progress_status", "progress status", "进度"],
+        "progress_detail": ["进展详情", "详情", "progress_detail", "progress detail", "进度详情"],
+        "remark": ["备注", "说明", "remark", "备注信息"],
+    }
 
-    # 用于完全匹配去重的业务字段（排除 id、时间戳、创建/更新人）
-    _DEDUP_FIELDS = (
+    def _find_col_index(field_name):
+        aliases = _HEADER_ALIAS.get(field_name, [field_name])
+        for alias in aliases:
+            alias_lower = alias.lower()
+            for i, h in enumerate(normalized_headers):
+                if h.lower() == alias_lower:
+                    return i
+        return None
+
+    col_map = {}
+    for field in EXPORT_FIELDS:
+        idx = _find_col_index(field)
+        if idx is not None:
+            col_map[field] = idx
+
+    # 关键字段：用于部分匹配去重（不需要全部13个字段都一致）
+    _KEY_DEDUP_FIELDS = ("device_sn", "feedback_date", "issue_desc")
+    # 完全匹配去重字段
+    _FULL_DEDUP_FIELDS = (
         "device_sn", "controller_sn", "feedback_date", "reporter_name",
         "region_name", "product_name", "project_name", "domain_name",
         "issue_desc", "root_cause", "progress_status", "progress_detail", "remark",
     )
 
+    # ── 第一遍：解析所有行并检测文件内重复 ──
+    parsed_rows = []
     for idx, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
         if all(v is None for v in row):
             continue
         try:
             raw = list(row)
-            # 按 EXPORT_FIELDS 顺序取值，不够的用 None 补
-            padded = (raw + [None] * len(EXPORT_FIELDS))[:len(EXPORT_FIELDS)]
-            values = [v.strip() if isinstance(v, str) else v for v in padded]
-            device_sn, controller_sn, feedback_date, reporter_name, region_name, product_name, project_name, issue_desc, root_cause, domain_name, progress_status, progress_detail, remark = values
+            raw_stripped = [v.strip() if isinstance(v, str) else v for v in raw]
+
+            def _get(field):
+                i = col_map.get(field)
+                if i is not None and i < len(raw_stripped):
+                    return raw_stripped[i]
+                return None
+
+            device_sn = _get("device_sn")
+            controller_sn = _get("controller_sn")
+            feedback_date = _get("feedback_date")
+            reporter_name = _get("reporter_name")
+            region_name = _get("region_name")
+            product_name = _get("product_name")
+            project_name = _get("project_name")
+            issue_desc = _get("issue_desc")
+            root_cause = _get("root_cause")
+            domain_name = _get("domain_name")
+            progress_status = _get("progress_status")
+            progress_detail = _get("progress_detail")
+            remark = _get("remark")
 
             # 日期处理
             feedback_date_obj = None
@@ -987,7 +1059,7 @@ def import_offline_issues_from_excel(db: Session, file_bytes: bytes, default_use
             else:
                 feedback_date_obj = None
 
-            # 备注：去除可能的图片对象、富文本等，只保留纯文本
+            # 备注处理
             remark_str = ""
             if remark:
                 if isinstance(remark, str):
@@ -998,44 +1070,102 @@ def import_offline_issues_from_excel(db: Session, file_bytes: bytes, default_use
                     remark_str = str(remark).strip()
 
             new_values = {
-                "device_sn": str(device_sn).strip() if device_sn else None,
-                "controller_sn": str(controller_sn).strip() if controller_sn else None,
+                "device_sn": str(device_sn).strip()[:200] if device_sn else None,
+                "controller_sn": str(controller_sn).strip()[:200] if controller_sn else None,
                 "feedback_date": feedback_date_obj,
-                "reporter_name": str(reporter_name).strip() if reporter_name else None,
-                "region_name": str(region_name).strip() if region_name else None,
-                "product_name": str(product_name).strip() if product_name else None,
-                "project_name": str(project_name).strip() if project_name else None,
+                "reporter_name": str(reporter_name).strip()[:100] if reporter_name else None,
+                "region_name": str(region_name).strip()[:100] if region_name else None,
+                "product_name": str(product_name).strip()[:100] if product_name else None,
+                "project_name": str(project_name).strip()[:200] if project_name else None,
                 "issue_desc": str(issue_desc).strip() if issue_desc else None,
                 "root_cause": str(root_cause).strip() if root_cause else None,
-                "domain_name": str(domain_name).strip() if domain_name else None,
+                "domain_name": str(domain_name).strip()[:200] if domain_name else None,
                 "progress_status": _normalise_offline_progress(progress_status),
                 "progress_detail": str(progress_detail).strip() if progress_detail else None,
                 "remark": remark_str or None,
             }
 
-            # 完全匹配去重：查找所有13个业务字段都相同的现有记录
-            conditions = []
-            for field in _DEDUP_FIELDS:
+            parsed_rows.append({"row_num": idx, "values": new_values})
+        except Exception as e:
+            logger.warning("第 %d 行解析失败: %s", idx, e)
+
+    # ── 文件内去重：相同关键字段的只保留最后一条 ──
+    file_dedup_map = {}
+    file_duplicates = []
+    for item in parsed_rows:
+        vals = item["values"]
+        key = (
+            vals.get("device_sn") or "",
+            str(vals.get("feedback_date") or ""),
+            vals.get("issue_desc") or "",
+        )
+        if key in file_dedup_map:
+            file_duplicates.append(file_dedup_map[key]["row_num"])
+        file_dedup_map[key] = item
+
+    # 去重后的唯一行
+    unique_rows = list(file_dedup_map.values())
+
+    # ── 第二遍：逐行与数据库比对并插入 ──
+    created = 0
+    updated = 0
+    skipped = 0
+    db_duplicates = []
+    errors = []
+
+    for item in unique_rows:
+        idx = item["row_num"]
+        new_values = item["values"]
+        try:
+            # 完全匹配去重
+            full_conditions = []
+            for field in _FULL_DEDUP_FIELDS:
                 col = getattr(QmMarketOfflineIssue, field)
                 val = new_values[field]
                 if val is None:
-                    conditions.append(col.is_(None))
+                    full_conditions.append(col.is_(None))
                 else:
-                    conditions.append(col == val)
+                    full_conditions.append(col == val)
 
             existing = db.execute(
                 select(QmMarketOfflineIssue).where(
                     QmMarketOfflineIssue.deleted_flag == 0,
-                    *conditions,
+                    *full_conditions,
                 )
             ).scalars().all()
 
             if existing:
-                # 完全匹配：删除旧记录，插入新的
                 for old in existing:
                     old.deleted_flag = 1
                     db.flush()
                 updated += 1
+                continue
+
+            # 关键字段部分匹配检测（用于报告提示，不阻止导入）
+            key_conditions = []
+            for field in _KEY_DEDUP_FIELDS:
+                col = getattr(QmMarketOfflineIssue, field)
+                val = new_values[field]
+                if val is None:
+                    key_conditions.append(col.is_(None))
+                else:
+                    key_conditions.append(col == val)
+
+            similar = db.execute(
+                select(QmMarketOfflineIssue).where(
+                    QmMarketOfflineIssue.deleted_flag == 0,
+                    *key_conditions,
+                )
+            ).scalars().all()
+
+            if similar:
+                db_duplicates.append({
+                    "row_num": idx,
+                    "device_sn": new_values.get("device_sn"),
+                    "feedback_date": str(new_values.get("feedback_date") or ""),
+                    "issue_desc": (new_values.get("issue_desc") or "")[:50],
+                    "existing_count": len(similar),
+                })
 
             issue = QmMarketOfflineIssue(
                 created_by=default_user,
@@ -1050,4 +1180,13 @@ def import_offline_issues_from_excel(db: Session, file_bytes: bytes, default_use
             errors.append(f"第 {idx} 行：{e}")
             skipped += 1
 
-    return {"created": created, "updated": updated, "skipped": skipped, "errors": errors}
+    return {
+        "created": created,
+        "updated": updated,
+        "skipped": skipped,
+        "errors": errors,
+        "file_duplicates_removed": len(file_duplicates),
+        "file_duplicates_rows": file_duplicates,
+        "db_duplicates_found": len(db_duplicates),
+        "db_duplicates": db_duplicates,
+    }

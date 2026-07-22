@@ -2,6 +2,7 @@
 
 from datetime import datetime, timezone
 
+import bcrypt
 from sqlalchemy.orm import Session
 
 from app.models.user import SysLoginLog, SysUser
@@ -17,10 +18,25 @@ def get_user_by_account(db: Session, login_account: str) -> SysUser | None:
     )
 
 
-def verify_password(user: SysUser, raw_password: str) -> bool:
-    """比对密码（当前为明文比对，后续接入 bcrypt 时替换此处）。"""
+def hash_password(raw_password: str) -> str:
+    """使用 bcrypt 对密码进行哈希。"""
+    return bcrypt.hashpw(raw_password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
-    return user.password_hash == raw_password
+
+def verify_password(user: SysUser, raw_password: str, db: Session | None = None) -> bool:
+    """使用 bcrypt 比对密码。兼容旧版明文密码，登录成功时自动升级为 bcrypt 哈希。"""
+
+    stored = user.password_hash
+    if stored.startswith("$2b$") or stored.startswith("$2a$") or stored.startswith("$2y$"):
+        if bcrypt.checkpw(raw_password.encode("utf-8"), stored.encode("utf-8")):
+            return True
+        return False
+    if stored == raw_password:
+        if db is not None:
+            user.password_hash = hash_password(raw_password)
+            db.commit()
+        return True
+    return False
 
 
 def write_login_log(

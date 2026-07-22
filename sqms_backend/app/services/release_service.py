@@ -5,6 +5,8 @@ import logging
 from datetime import date, datetime
 
 import openpyxl
+import xlrd
+from python_calamine import CalamineWorkbook
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -15,7 +17,20 @@ from app.schemas.release import ReleaseRecordCreate, ReleaseRecordUpdate, Releas
 logger = logging.getLogger("sqms")
 
 EXPORT_HEADERS = ["业务类型", "项目名称", "版本号", "版本说明", "版本类型", "发版日期", "是否成功", "过程监控"]
+IMPORT_HEADERS = ["序号", *EXPORT_HEADERS]
 EXPORT_FIELDS = ["business_type", "project_name", "version_no", "version_desc", "version_type", "release_date", "is_success", "process_monitor"]
+
+SUCCESS_VALUES = {"是", "成功"}
+FAIL_VALUES = {"否", "失败"}
+
+MAX_LENGTH_RULES = {
+    "business_type": 200,
+    "project_name": 200,
+    "version_no": 200,
+    "version_type": 100,
+    "is_success": 50,
+    "process_monitor": 50,
+}
 
 
 def _build_release_query(
@@ -72,9 +87,21 @@ def list_releases(
 ) -> dict:
     """分页查询发版记录。"""
 
-    base = _build_release_query(db, project_name=project_name, version_type=version_type, release_month=release_month, release_date_start=release_date_start, release_date_end=release_date_end, year=year)
+    base = _build_release_query(
+        db,
+        project_name=project_name,
+        version_type=version_type,
+        release_month=release_month,
+        release_date_start=release_date_start,
+        release_date_end=release_date_end,
+        year=year,
+    )
     total = db.scalar(select(func.count()).select_from(base.subquery()))
-    rows = db.execute(base.order_by(QmReleaseRecord.release_date.asc(), QmReleaseRecord.release_id.asc()).offset((page - 1) * page_size).limit(page_size)).scalars().all()
+    rows = db.execute(
+        base.order_by(QmReleaseRecord.release_date.asc(), QmReleaseRecord.release_id.asc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).scalars().all()
     return {
         "total": total or 0,
         "page": page,
@@ -154,22 +181,32 @@ def release_stats(
 ) -> ReleaseStats:
     """发版统计概览。"""
 
-    base = _build_release_query(db, project_name=project_name, version_type=version_type, release_month=release_month, release_date_start=release_date_start, release_date_end=release_date_end, year=year)
+    base = _build_release_query(
+        db,
+        project_name=project_name,
+        version_type=version_type,
+        release_month=release_month,
+        release_date_start=release_date_start,
+        release_date_end=release_date_end,
+        year=year,
+    )
     total = db.scalar(select(func.count()).select_from(base.subquery())) or 0
     success = db.scalar(
-        select(func.count()).select_from(base.where(QmReleaseRecord.is_success == "是").subquery())
+        select(func.count()).select_from(
+            base.where(QmReleaseRecord.is_success.in_(tuple(SUCCESS_VALUES))).subquery()
+        )
     ) or 0
     fail = db.scalar(
-        select(func.count()).select_from(base.where(QmReleaseRecord.is_success == "否").subquery())
+        select(func.count()).select_from(
+            base.where(QmReleaseRecord.is_success.in_(tuple(FAIL_VALUES))).subquery()
+        )
     ) or 0
 
-    # 按项目统计
     by_project = db.execute(
         select(QmReleaseRecord.project_name, func.count())
         .where(base.whereclause)
         .group_by(QmReleaseRecord.project_name)
     ).all()
-    # 按月统计
     by_month = db.execute(
         select(func.date_format(QmReleaseRecord.release_date, "%Y-%m").label("month"), func.count())
         .where(base.whereclause)
@@ -197,7 +234,16 @@ def export_releases_to_excel(
     year: int | None = None,
 ) -> bytes:
     """导出发版记录到 Excel。"""
-    base = _build_release_query(db, project_name=project_name, version_type=version_type, release_month=release_month, release_date_start=release_date_start, release_date_end=release_date_end, year=year)
+
+    base = _build_release_query(
+        db,
+        project_name=project_name,
+        version_type=version_type,
+        release_month=release_month,
+        release_date_start=release_date_start,
+        release_date_end=release_date_end,
+        year=year,
+    )
     rows = db.execute(base.order_by(QmReleaseRecord.release_date.desc())).scalars().all()
 
     wb = openpyxl.Workbook()
@@ -206,10 +252,7 @@ def export_releases_to_excel(
     ws.append(EXPORT_HEADERS)
 
     for row in rows:
-        ws.append([
-            getattr(row, field, "")
-            for field in EXPORT_FIELDS
-        ])
+        ws.append([getattr(row, field, "") for field in EXPORT_FIELDS])
 
     buf = io.BytesIO()
     wb.save(buf)
@@ -217,84 +260,251 @@ def export_releases_to_excel(
     return buf.getvalue()
 
 
+def _is_xls(data: bytes) -> bool:
+    """检测文件头判断是否为 .xls (OLE2) 格式。"""
+
+    return data[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+
+
+def _detect_excel_signature(file_bytes: bytes) -> str:
+    """基于文件头粗略判断上传内容类型，便于排查错误上传。"""
+
+    head = file_bytes[:16]
+    if head.startswith(b"PK\x03\x04"):
+        return "zip/xlsx-like"
+    if _is_xls(file_bytes):
+        return "ole2/xls-like"
+    if head.lstrip().startswith(b"<!DOCTYPE") or head.lstrip().startswith(b"<html"):
+        return "html-like"
+    if head.lstrip().startswith(b"{") or head.lstrip().startswith(b"["):
+        return "json-like"
+    if not file_bytes:
+        return "empty"
+    return "unknown"
+
+
+def _normalize_headers(header_row: list) -> list[str]:
+    headers = [(str(v).strip() if v is not None else "") for v in header_row]
+    while headers and headers[-1] == "":
+        headers.pop()
+    return headers
+
+
+def _is_blank_row(row: list) -> bool:
+    return all(v is None or (isinstance(v, str) and v.strip() == "") for v in row)
+
+
+def _load_rows_via_openpyxl(file_bytes: bytes) -> list[list]:
+    workbook = openpyxl.load_workbook(io.BytesIO(file_bytes), data_only=True, read_only=True)
+    ws = workbook[workbook.sheetnames[0]]
+    return [list(row) for row in ws.iter_rows(values_only=True)]
+
+
+def _load_rows_via_calamine(file_bytes: bytes) -> list[list]:
+    workbook = CalamineWorkbook.from_object(io.BytesIO(file_bytes))
+    if not workbook.sheet_names:
+        return []
+    return [list(row) for row in workbook.get_sheet_by_name(workbook.sheet_names[0]).to_python()]
+
+
+def _load_rows_via_xlrd(file_bytes: bytes) -> list[list]:
+    workbook = xlrd.open_workbook(file_contents=file_bytes)
+    sheet = workbook.sheet_by_index(0)
+    return [sheet.row_values(row_idx) for row_idx in range(sheet.nrows)]
+
+
+def _load_excel_rows(file_bytes: bytes) -> list[list]:
+    parser_errors: list[str] = []
+    signature = _detect_excel_signature(file_bytes)
+
+    for parser_name, parser in (
+        ("openpyxl", _load_rows_via_openpyxl),
+        ("calamine", _load_rows_via_calamine),
+    ):
+        try:
+            rows = parser(file_bytes)
+            logger.info("Excel 解析成功 | parser=%s rows=%s", parser_name, len(rows))
+            return rows
+        except Exception as exc:  # noqa: BLE001 - 记录三方库异常供排查
+            parser_errors.append(f"{parser_name}: {exc}")
+            logger.warning("Excel 解析失败 | parser=%s signature=%s err=%s", parser_name, signature, exc)
+
+    if _is_xls(file_bytes):
+        try:
+            rows = _load_rows_via_xlrd(file_bytes)
+            logger.info("Excel 解析成功 | parser=xlrd rows=%s", len(rows))
+            return rows
+        except Exception as exc:  # noqa: BLE001
+            parser_errors.append(f"xlrd: {exc}")
+            logger.warning("Excel 解析失败 | parser=xlrd signature=%s err=%s", signature, exc)
+
+    joined = "；".join(parser_errors) or "未识别到有效工作表"
+    raise BadRequestException(
+        f"无法解析 Excel 文件，请确认上传的是标准 .xlsx/.xls 文件，且扩展名与实际格式一致。详细信息：{joined}"
+    )
+
+
+def _get_import_column_offset(headers: list[str]) -> int:
+    if headers == IMPORT_HEADERS:
+        return 1
+    if headers == EXPORT_HEADERS:
+        return 0
+    raise BadRequestException(
+        "Excel 列头不匹配。请使用标准模板，正确顺序应为："
+        + " | ".join(IMPORT_HEADERS)
+    )
+
+
+def _to_text(value) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return str(value).strip()
+
+
+def _parse_release_date(value, row_index: int) -> date:
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    if isinstance(value, (int, float)) and value:
+        return datetime.fromordinal(datetime(1899, 12, 30).toordinal() + int(value)).date()
+    if isinstance(value, str) and value.strip():
+        text = value.strip().replace("/", "-")
+        try:
+            return date.fromisoformat(text)
+        except ValueError as exc:
+            raise BadRequestException(f"第 {row_index} 行：发版日期格式错误，请填写 YYYY-MM-DD") from exc
+    raise BadRequestException(f"第 {row_index} 行：发版日期不能为空")
+
+
+def _validate_text_length(field_label: str, value: str, max_length: int, row_index: int) -> None:
+    if len(value) > max_length:
+        raise BadRequestException(f"第 {row_index} 行：{field_label}长度超出限制（最大{max_length}字符）")
+
+
 def import_releases_from_excel(db: Session, file_bytes: bytes, default_user: str) -> dict:
     """从 Excel 导入发版记录。"""
-    try:
-        wb = openpyxl.load_workbook(io.BytesIO(file_bytes), data_only=True)
-    except Exception as e:
-        raise BadRequestException(f"无法解析 Excel 文件: {e}")
 
-    ws = wb.active
-    if ws is None:
-        raise BadRequestException("Excel 文件没有有效工作表")
+    logger.info(
+        "导入发版记录 | size=%d head16=%s signature=%s",
+        len(file_bytes),
+        file_bytes[:16].hex(),
+        _detect_excel_signature(file_bytes),
+    )
 
-    # 校验列头（去除尾部空值）
-    header_row = [cell.value for cell in ws[1]] if ws.max_row >= 1 else []
-    normalized_headers = [(h.strip() if h else "") for h in header_row]
-    while normalized_headers and normalized_headers[-1] == "":
-        normalized_headers.pop()
-    if normalized_headers != EXPORT_HEADERS:
-        raise BadRequestException(
-            f"Excel 列头不匹配。期望顺序: {' | '.join(EXPORT_HEADERS)}，实际: {' | '.join(normalized_headers) or '空'}"
-        )
+    if not file_bytes:
+        raise BadRequestException("上传文件为空")
 
-    rows_iter = ws.iter_rows(min_row=2, values_only=True)
+    rows = _load_excel_rows(file_bytes)
+    if not rows:
+        raise BadRequestException("文件内容为空")
+
+    headers = _normalize_headers(rows[0])
+    column_offset = _get_import_column_offset(headers)
+
+    data_rows = [row for row in rows[1:] if not _is_blank_row(row)]
+    if not data_rows:
+        raise BadRequestException("未检测到可导入的数据行")
+
+    existing_keys = set(
+        db.execute(
+            select(
+                QmReleaseRecord.project_name,
+                QmReleaseRecord.version_no,
+                QmReleaseRecord.release_date,
+            ).where(QmReleaseRecord.deleted_flag == 0)
+        ).all()
+    )
+    file_keys: set[tuple[str, str, date]] = set()
+
     created = 0
     skipped = 0
-    errors = []
+    errors: list[str] = []
+    pending_records: list[QmReleaseRecord] = []
 
-    for idx, row in enumerate(rows_iter, start=2):
-        if all(v is None for v in row):
+    for row_index, row in enumerate(rows[1:], start=2):
+        if _is_blank_row(row):
             skipped += 1
             continue
 
+        values = list(row) + [None] * 10
+        serial_no = values[0] if column_offset == 1 else None
+        business_type = _to_text(values[column_offset + 0])
+        project_name = _to_text(values[column_offset + 1])
+        version_no = _to_text(values[column_offset + 2])
+        version_desc = _to_text(values[column_offset + 3])
+        version_type = _to_text(values[column_offset + 4])
+        release_date_raw = values[column_offset + 5]
+        is_success = _to_text(values[column_offset + 6])
+        process_monitor = _to_text(values[column_offset + 7])
+
         try:
-            business_type, project_name, version_no, version_desc, version_type_str, release_date_val, is_success, process_monitor = [
-                (v.strip() if isinstance(v, str) else v) for v in (list(row) + [None] * 8)[:8]
-            ]
+            required_fields = {
+                "业务类型": business_type,
+                "项目名称": project_name,
+                "版本号": version_no,
+                "版本说明": version_desc,
+                "版本类型": version_type,
+                "是否成功": is_success,
+                "过程监控": process_monitor,
+            }
+            missing_fields = [label for label, value in required_fields.items() if not value]
+            if missing_fields:
+                raise BadRequestException(f"第 {row_index} 行：缺少必填字段（{'、'.join(missing_fields)}）")
 
-            if not all([business_type, project_name, version_no, version_type_str, is_success]):
-                errors.append(f"第 {idx} 行：缺少必填字段")
-                continue
+            release_date = _parse_release_date(release_date_raw, row_index)
 
-            if isinstance(release_date_val, datetime):
-                release_date = release_date_val.date()
-            elif isinstance(release_date_val, date):
-                release_date = release_date_val
-            elif isinstance(release_date_val, str):
-                try:
-                    release_date = date.fromisoformat(release_date_val.strip())
-                except ValueError:
-                    errors.append(f"第 {idx} 行：发版日期格式无效")
-                    continue
-            else:
-                errors.append(f"第 {idx} 行：发版日期无效")
-                continue
+            _validate_text_length("业务类型", business_type, MAX_LENGTH_RULES["business_type"], row_index)
+            _validate_text_length("项目名称", project_name, MAX_LENGTH_RULES["project_name"], row_index)
+            _validate_text_length("版本号", version_no, MAX_LENGTH_RULES["version_no"], row_index)
+            _validate_text_length("版本类型", version_type, MAX_LENGTH_RULES["version_type"], row_index)
+            _validate_text_length("是否成功", is_success, MAX_LENGTH_RULES["is_success"], row_index)
+            _validate_text_length("过程监控", process_monitor, MAX_LENGTH_RULES["process_monitor"], row_index)
+
+            dedup_key = (project_name, version_no, release_date)
+            if dedup_key in file_keys:
+                raise BadRequestException(
+                    f"第 {row_index} 行：与本次导入文件中其他数据重复（{project_name} + {version_no} + {release_date.isoformat()}）"
+                )
+            if dedup_key in existing_keys:
+                raise BadRequestException(
+                    f"第 {row_index} 行：与系统现有记录重复（{project_name} + {version_no} + {release_date.isoformat()}）"
+                )
+
+            file_keys.add(dedup_key)
 
             record = QmReleaseRecord(
-                business_type=str(business_type),
-                project_name=str(project_name),
-                version_no=str(version_no),
-                version_desc=str(version_desc or ""),
-                version_type=str(version_type_str),
+                serial_no=int(serial_no) if isinstance(serial_no, (int, float)) and serial_no else None,
+                business_type=business_type,
+                project_name=project_name,
+                version_no=version_no,
+                version_desc=version_desc,
+                version_type=version_type,
                 release_date=release_date,
-                is_success=str(is_success),
-                process_monitor=str(process_monitor or ""),
+                is_success=is_success,
+                process_monitor=process_monitor,
                 created_by=default_user,
                 updated_by=default_user,
             )
-            db.add(record)
+            pending_records.append(record)
             created += 1
-        except Exception as e:
-            errors.append(f"第 {idx} 行：{e}")
+        except BadRequestException as exc:
+            errors.append(exc.message)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"第 {row_index} 行：{exc}")
 
-    if created > 0:
+    if pending_records:
         try:
+            db.add_all(pending_records)
             db.commit()
-        except Exception as e:
+        except Exception as exc:  # noqa: BLE001
             db.rollback()
-            errors.append(f"提交失败，所有 {created} 条已回滚：{e}")
-            created = 0
+            logger.exception("发版记录导入提交失败")
+            raise BadRequestException(f"导入失败，数据未入库：{exc}") from exc
 
     logger.info("Excel 导入完成 | created=%s skipped=%s errors=%s", created, skipped, len(errors))
     return {"created": created, "skipped": skipped, "errors": errors}
